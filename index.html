@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Narraciones AOT</title>
+<title>Portal de narraciones</title>
 <style>
 :root{color-scheme:dark;--bg:#0b120e;--panel:#131d17;--line:#2b3b30;--fg:#eef0e8;--muted:#9cae9f;--accent:#c9a96a;--screen:#06120d;--bad:#e59a86}
 [hidden]{display:none!important}
@@ -12,7 +12,7 @@ main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
 main,section,.stack{display:flex;flex-direction:column;gap:18px}
 h1{font:400 28px/1.2 Georgia,serif;margin:0}
 h2{font-size:16px;margin:0}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0}
 .tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}
 fieldset{border:0;padding:0;margin:0;min-width:0}
@@ -35,18 +35,50 @@ button:disabled{opacity:.5}
 a{color:var(--accent)}
 ul{margin:0;padding-left:20px}
 </style>
+<style>
+body{background:radial-gradient(ellipse at 50% 0,#16281e,var(--bg) 60%) fixed var(--bg)}
+.portada{border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:0 12px 32px #0008}
+.portada svg{display:block;width:100%;height:170px}
+h1{text-align:center;color:var(--accent);letter-spacing:.06em}
+h1+.small{text-align:center;margin-top:-10px}
+.tabs{justify-content:center}
+.chips span,button{transition:transform .15s,border-color .15s,box-shadow .15s}
+.chips span:hover,button:not(:disabled):hover{border-color:var(--accent);transform:translateY(-1px)}
+button.main:not(:disabled):hover{box-shadow:0 4px 18px #c9a96a55}
+.screen{border-radius:6px;box-shadow:inset 0 0 40px #000a;border-top:2px solid var(--accent)}
+section:not([hidden]),#opts>div{animation:entra .4s ease both}
+@keyframes entra{from{transform:translateY(8px);opacity:.3}to{transform:none;opacity:1}}
+#carga{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;animation:fin 0s 2.7s forwards;cursor:pointer}
+#carga .puerta{position:absolute;top:0;bottom:0;width:50.2%;background:repeating-linear-gradient(#17261e 0 46px,#0d1712 46px 49px);animation:abre .8s 1.9s ease-in forwards}
+#carga .izq{left:0;border-right:2px solid var(--accent)}
+#carga .der{right:0;border-left:2px solid var(--accent);--x:100%}
+#carga .izq{--x:-100%}
+#carga .centro{position:relative;text-align:center;padding:24px;width:min(320px,80vw);background:var(--bg);border:1px solid var(--accent);border-radius:8px;animation:fin .2s 1.8s forwards}
+#carga b{display:block;font:400 24px "Gowun Batang",Georgia,serif;color:var(--accent)}
+#carga i{display:block;height:4px;background:var(--line);margin:16px 0 10px;overflow:hidden}
+#carga i::after{content:"";display:block;height:100%;background:var(--accent);animation:barra 1.7s ease-in-out both}
+@keyframes barra{from{width:0}to{width:100%}}
+@keyframes abre{to{transform:translateX(var(--x))}}
+@keyframes fin{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#carga{display:none}*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
+<div id="carga" onclick="this.remove()" aria-hidden="true"><div class="puerta izq"></div><div class="puerta der"></div><div class="centro"><b>Portal de narraciones</b><i></i><span class="small">Abriendo las puertas...</span></div></div>
 <main>
-<h1>Narraciones AOT</h1>
+<div class="portada"><svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="600" height="200" fill="#0e1b17"/><circle cx="438" cy="50" r="26" fill="#d9c28a"/><rect x="0" y="96" width="18" height="12" fill="#22332a"/><rect x="30" y="96" width="18" height="12" fill="#22332a"/><rect x="60" y="96" width="18" height="12" fill="#22332a"/><rect x="90" y="96" width="18" height="12" fill="#22332a"/><rect x="120" y="96" width="18" height="12" fill="#22332a"/><rect x="150" y="96" width="18" height="12" fill="#22332a"/><rect x="180" y="96" width="18" height="12" fill="#22332a"/><rect x="210" y="96" width="18" height="12" fill="#22332a"/><rect x="240" y="96" width="18" height="12" fill="#22332a"/><rect x="270" y="96" width="18" height="12" fill="#22332a"/><rect x="300" y="96" width="18" height="12" fill="#22332a"/><rect x="330" y="96" width="18" height="12" fill="#22332a"/><rect x="360" y="96" width="18" height="12" fill="#22332a"/><rect x="390" y="96" width="18" height="12" fill="#22332a"/><rect x="420" y="96" width="18" height="12" fill="#22332a"/><rect x="450" y="96" width="18" height="12" fill="#22332a"/><rect x="480" y="96" width="18" height="12" fill="#22332a"/><rect x="510" y="96" width="18" height="12" fill="#22332a"/><rect x="540" y="96" width="18" height="12" fill="#22332a"/><rect x="570" y="96" width="18" height="12" fill="#22332a"/><rect y="106" width="600" height="94" fill="#22332a"/><path d="M0 128H600" stroke="#1a2921" stroke-width="2"/><path d="M0 150H600" stroke="#1a2921" stroke-width="2"/><path d="M0 172H600" stroke="#1a2921" stroke-width="2"/><path d="M276 200V160a24 24 0 0 1 48 0v40z" fill="#0b120e"/><polygon opacity=".55" fill="#14241c" points="-4,200 -4,180 -17,180 -6,156 -12,156 0,120 12,156 6,156 17,180 4,180 4,200"/><polygon opacity=".55" fill="#14241c" points="34,200 34,183 21,183 32,162 26,162 38,131 50,162 44,162 55,183 42,183 42,200"/><polygon opacity=".55" fill="#14241c" points="72,200 72,179 59,179 70,153 64,153 76,115 88,153 82,153 93,179 80,179 80,200"/><polygon opacity=".55" fill="#14241c" points="110,200 110,175 97,175 108,144 102,144 114,99 126,144 120,144 131,175 118,175 118,200"/><polygon opacity=".55" fill="#14241c" points="148,200 148,184 135,184 146,165 140,165 152,137 164,165 158,165 169,184 156,184 156,200"/><polygon opacity=".55" fill="#14241c" points="186,200 186,184 173,184 184,165 178,165 190,136 202,165 196,165 207,184 194,184 194,200"/><polygon opacity=".55" fill="#14241c" points="224,200 224,176 211,176 222,148 216,148 228,106 240,148 234,148 245,176 232,176 232,200"/><polygon opacity=".55" fill="#14241c" points="262,200 262,184 249,184 260,164 254,164 266,134 278,164 272,164 283,184 270,184 270,200"/><polygon opacity=".55" fill="#14241c" points="300,200 300,179 287,179 298,154 292,154 304,117 316,154 310,154 321,179 308,179 308,200"/><polygon opacity=".55" fill="#14241c" points="338,200 338,176 325,176 336,147 330,147 342,103 354,147 348,147 359,176 346,176 346,200"/><polygon opacity=".55" fill="#14241c" points="376,200 376,184 363,184 374,165 368,165 380,137 392,165 386,165 397,184 384,184 384,200"/><polygon opacity=".55" fill="#14241c" points="414,200 414,177 401,177 412,149 406,149 418,108 430,149 424,149 435,177 422,177 422,200"/><polygon opacity=".55" fill="#14241c" points="452,200 452,182 439,182 450,160 444,160 456,127 468,160 462,160 473,182 460,182 460,200"/><polygon opacity=".55" fill="#14241c" points="490,200 490,184 477,184 488,166 482,166 494,138 506,166 500,166 511,184 498,184 498,200"/><polygon opacity=".55" fill="#14241c" points="528,200 528,184 515,184 526,164 520,164 532,135 544,164 538,164 549,184 536,184 536,200"/><polygon opacity=".55" fill="#14241c" points="566,200 566,178 553,178 564,152 558,152 570,113 582,152 576,152 587,178 574,178 574,200"/><polygon opacity=".55" fill="#14241c" points="604,200 604,178 591,178 602,153 596,153 608,114 620,153 614,153 625,178 612,178 612,200"/><polygon fill="#08100c" points="-12,200 -12,181 -29,181 -14,159 -23,159 -6,125 11,159 2,159 17,181 -0,181 -0,200"/><polygon fill="#08100c" points="18,200 18,175 1,175 16,146 7,146 24,101 41,146 32,146 47,175 30,175 30,200"/><polygon fill="#08100c" points="53,200 53,185 36,185 51,167 42,167 59,140 76,167 67,167 82,185 65,185 65,200"/><polygon fill="#08100c" points="97,200 97,187 80,187 95,171 86,171 103,148 120,171 111,171 126,187 109,187 109,200"/><polygon fill="#08100c" points="486,200 486,187 469,187 484,172 475,172 492,149 509,172 500,172 515,187 498,187 498,200"/><polygon fill="#08100c" points="523,200 523,188 506,188 521,172 512,172 529,150 546,172 537,172 552,188 535,188 535,200"/><polygon fill="#08100c" points="556,200 556,180 539,180 554,155 545,155 562,118 579,155 570,155 585,180 568,180 568,200"/><polygon fill="#08100c" points="599,200 599,184 582,184 597,165 588,165 605,137 622,165 613,165 628,184 611,184 611,200"/></svg></div>
+<h1>Portal de narraciones</h1>
 <p class="small">El juego permite un máximo de <strong>200 caracteres</strong> por narración.</p>
 <div class="tabs" role="tablist">
 <button role="tab" id="tab-crear">Crear</button>
 <button role="tab" id="tab-corregir">Corregir</button>
+<button role="tab" id="tab-banco">Banco</button>
+<button role="tab" id="tab-registro">Registro</button>
 </div>
 
 <section id="crear">
-<fieldset><legend>Tipo de narración</legend><div class="chips" id="tipos"></div></fieldset>
+<fieldset><legend>Tipo de narración</legend><div class="chips" id="tipos"></div>
+<input type="text" id="otrotipo" maxlength="100" placeholder="Describe cómo la quieres: épica, triste, de terror..." aria-label="Otro tipo de narración" style="margin-top:8px" hidden></fieldset>
 <fieldset><legend>Participantes</legend><div class="chips" id="quien"></div></fieldset>
 <input type="text" id="otro" maxlength="40" placeholder="Otro: nombre con artículo, ej. los Mercaderes" aria-label="Otro participante">
 <div><label class="t" for="lugar">Lugar (opcional)</label><input type="text" id="lugar" maxlength="40" placeholder="Bosque, muralla, cuartel..."></div>
@@ -77,6 +109,18 @@ ul{margin:0;padding-left:20px}
 <div id="better"></div>
 </div>
 </section>
+<section id="banco" hidden>
+<div><label class="t" for="sit">Situación</label><div class="chips" id="sit"></div></div>
+<div id="bl" style="display:flex;flex-direction:column;gap:14px"></div>
+</section>
+<section id="registro" hidden>
+<div><label class="t" for="nota">¿Qué ha pasado?</label><textarea id="nota" maxlength="300" placeholder="La Legión encontró la carreta volcada junto al bosque."></textarea></div>
+<div class="row"><button class="main" id="anota">Anotar</button></div>
+<ul id="notas"></ul>
+<p class="small" id="vacio">Aún no hay nada anotado. Se guarda solo en este navegador.</p>
+<div class="row"><button id="resumen">Copiar resumen</button><button id="borrar">Borrar todo</button></div>
+<textarea id="salida" readonly hidden aria-label="Resumen de la partida"></textarea>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -98,13 +142,21 @@ const TIPOS={
 "Humor":{ini:["Para {q}, la mañana prometía ser sencilla.","Nadie avisó a {q}.","El entrenamiento no preparó a {q} para esto."],
  fin:["Menudo día para olvidarse el café.","¿Alguien quiere cambiar el turno?","Esto no salía en el manual."]}
 };
+/* Tonos para la opción "Otra" */
+const EXTRA={
+"Épica":{ini:["Había llegado la hora de {q}.","La historia pondría a prueba a {q}.","Toda la muralla miraba a {q}."],fin:["Hoy nadie daría un paso atrás.","Por la humanidad, había que avanzar.","Aquel día sería recordado."]},
+"Triste":{ini:["El silencio pesaba sobre {q}.","Para {q}, no hubo canciones.","La lluvia recibió a {q}."],fin:["No todos volverían a casa.","Quedaba una silla vacía.","Nadie encontró las palabras."]},
+"Terror":{ini:["La oscuridad se cerró sobre {q}.","Algo respiraba cerca de {q}.","Para {q}, la noche no terminaba."],fin:["No mires atrás...","Las pisadas se detuvieron justo al lado...","Y algo sonrió entre las sombras..."]}
+};
 const QUIEN={"Tropa de Guarnición":"la Tropa de Guarnición","Legión de Exploración":"la Legión de Exploración","Policía Militar":"la Policía Militar","Cadetes":"los Cadetes","Cuerpo de Instructores":"el Cuerpo de Instructores","Guardia de Lis":"la Guardia de Lis"};
 
 function chips(box,names,type){names.forEach((n,i)=>{const l=el("label"),c=el("input"),s=el("span",n);c.type=type;c.name=box.id;c.value=n;c.checked=type==="radio"&&i===0;l.append(c,s);box.append(l)})}
 chips($("tipos"),Object.keys(TIPOS),"radio");chips($("quien"),Object.keys(QUIEN),"checkbox");
+{const l=document.createElement("label"),c=document.createElement("input"),s=document.createElement("span");c.type="radio";c.name="tipos";c.value="Otra";s.textContent="Otra";l.append(c,s);$("tipos").append(l);
+$("tipos").onchange=()=>{const otra=c.checked;$("otrotipo").hidden=!otra;if(otra)$("otrotipo").focus()}}
 
-function show(tab){for(const t of ["crear","corregir"]){$(t).hidden=t!==tab;$("tab-"+t).setAttribute("aria-selected",t===tab)}}
-for(const t of ["crear","corregir"])$("tab-"+t).onclick=()=>show(t);
+function show(tab){for(const t of ["crear","corregir","banco","registro"]){$(t).hidden=t!==tab;$("tab-"+t).setAttribute("aria-selected",t===tab)}}
+for(const t of ["crear","corregir","banco","registro"])$("tab-"+t).onclick=()=>show(t);
 show("crear");
 
 const cap=s=>s.replace(/^([¿¡"'(\s]*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
@@ -119,10 +171,19 @@ function crear(){
  let ctx=$("ctx").value.trim();
  if(!who.length||!ctx){$("e1").textContent=!who.length?"Elige al menos un participante.":"Escribe un contexto.";$("e1").hidden=false;return}
  ctx=punto(cap(ctx));
- const spec=$("spec").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const elegido=document.querySelector("#tipos input:checked").value,propio=elegido==="Otra"?$("otrotipo").value.trim():"";
+ if(elegido==="Otra"&&!propio){$("e1").textContent="Describe cómo quieres la narración.";$("e1").hidden=false;return}
+ const spec=($("spec").value+" "+propio).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const corto=/corto|corta|breve/.test(spec),sinPreg=/sin preguntas?/.test(spec),conPreg=!sinPreg&&/pregunta/.test(spec),susp=/suspens|intriga/.test(spec),excl=/exclama|grito/.test(spec),sinLugar=/sin lugar/.test(spec);
- if(spec.trim()&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No he entendido las especificaciones; se han creado sin ellas.";$("e1").hidden=false}
- const t=TIPOS[document.querySelector("#tipos input:checked").value];
+ if($("spec").value.trim()&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No he entendido las especificaciones; se han creado sin ellas.";$("e1").hidden=false}
+ let t=TIPOS[elegido];
+ if(!t){
+  const d=propio.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const claves=[[/epic|heroic|gloria/,EXTRA["Épica"]],[/trist|melanc|drama|emotiv/,EXTRA["Triste"]],[/terror|miedo|horror|oscur/,EXTRA["Terror"]],[/intens|accion|urgen|peligr|batalla/,TIPOS["Intensa"]],[/pacif|tranquil|calma|relaj/,TIPOS["Pacífica"]],[/misteri|intrig|secret/,TIPOS["Misterio"]],[/dud|pregunta/,TIPOS["Duda abierta"]],[/humor|gracios|divertid|comic|risa/,TIPOS["Humor"]]];
+  const hallado=claves.find(([r])=>r.test(d));
+  t=hallado?hallado[1]:TIPOS["Normal"];
+  if(!hallado&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No reconozco ese tipo; se ha usado el tono normal.";$("e1").hidden=false}
+ }
  const lugar=!sinLugar&&$("lugar").value.trim()?punto(cap($("lugar").value.trim())):"";
  const q=juntar(who),ini=barajar(t.ini);
  let finales=conPreg?["¿Qué harían ahora?","¿Quién daría el primer paso?","¿Estaban preparados?"]:susp?["Pero algo no iba bien...","Y entonces, un ruido...","No estaban solos..."]:excl?["¡Todos alerta!","¡No había tiempo que perder!","¡Cuidado!"]:t.fin;
@@ -195,6 +256,39 @@ $("fix").onclick=async()=>{
  }
  $("fix").disabled=false;$("fix").textContent="Revisar";
 };
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(t,x,c)=>{const n=document.createElement(t);if(x)n.textContent=x;if(c)n.className=c;return n};
+/* Banco de narraciones: puedes añadir o cambiar frases (máximo 200 caracteres) */
+const BANCO={
+"Expedición":["Las puertas se abrieron y el campo pareció demasiado silencioso. Ni un pájaro, ni una huella. Solo la hierba aplastada en círculos...","La formación avanzaba sin contratiempos hasta que una bengala negra se alzó a lo lejos. Nadie había visto quién la disparó.","La carreta de suministros llegó al punto de encuentro. Los caballos, también. El conductor no.","El bosque de árboles gigantes recibió a los soldados con sombra y calma. Demasiada calma para estar tan lejos de la muralla."],
+"Muralla":["Desde lo alto, la niebla lo cubría todo. Entonces, algo golpeó la muralla. Una vez. Y luego otra.","El turno de guardia prometía ser tranquilo, hasta que los cañones amanecieron apuntando hacia dentro de la ciudad.","Abajo, un titán llevaba horas inmóvil, mirando fijamente el mismo punto de la piedra... ¿Qué había ahí?","La campana de alarma sonó tres veces y calló de golpe."],
+"Entrenamiento":["Los cadetes formaron al amanecer. Sobre la mesa del instructor había un equipo de maniobras partido en dos.","La prueba era sencilla: cruzar el bosque antes del mediodía. Nadie mencionó que alguien había movido las señales.","Uno de los anclajes cedió en mitad del vuelo. No era viejo. Alguien lo había limado.","El instructor sonrió por primera vez en semanas. Eso preocupó a todos."],
+"Emboscada":["El camino parecía despejado. Las rocas de ambos lados, en cambio, empezaron a respirar.","Una cuerda tensa brilló entre los árboles un segundo antes de que el primer caballo llegara a ella.","No eran titanes lo que esperaba tras la colina. Llevaban uniforme.","El humo lo cubrió todo, y entre el humo, una voz ordenó soltar las cuchillas."],
+"Cuartel":["La cena estaba servida y las velas encendidas. Faltaba una silla, y también quien solía ocuparla.","A medianoche, alguien llamó a la puerta del arsenal desde dentro.","El informe secreto descansaba sobre el escritorio. El sello estaba roto y la tinta, aún fresca.","Un mensajero llegó sin aliento, entregó una carta en blanco y se marchó."],
+"Descanso":["Por una vez, no sonó ninguna campana. El río corría claro y había pan para todos.","La hoguera crepitaba mientras el grupo descansaba. A lo lejos, una segunda hoguera se encendió.","El mercado olía a fruta y especias. Entre los puestos, alguien preguntaba demasiado por la Legión.","La tarde caía sobre el campamento. Alguien afinaba una canción que nadie quería recordar."]
+};
+async function copiar(b,texto,fallo){const l=b.textContent;try{await navigator.clipboard.writeText(texto);b.textContent="Copiado"}catch(e){fallo();b.textContent="Selecciona y copia"}setTimeout(()=>b.textContent=l,1800)}
+function pinta(k){$("bl").replaceChildren(...BANCO[k].map(t=>{const box=el("div"),s=el("div","","screen"),p=el("p",t),row=el("div","","row"),b=el("button","Copiar"),a=el("button","Anotar en registro");
+ b.onclick=()=>copiar(b,t,()=>getSelection().selectAllChildren(p));
+ a.onclick=()=>{anotar(t);a.textContent="Anotado";setTimeout(()=>a.textContent="Anotar en registro",1500)};
+ s.append(p);row.append(b,a,el("span",t.length+" / 200","small"));box.style.cssText="display:flex;flex-direction:column;gap:8px";box.append(s,row);return box}))}
+Object.keys(BANCO).forEach((k,i)=>{const l=el("label"),c=el("input"),s=el("span",k);c.type="radio";c.name="sit";c.checked=!i;c.onchange=()=>pinta(k);l.append(c,s);$("sit").append(l)});
+/* Registro de la partida */
+let notas=[];
+try{const n=JSON.parse(localStorage.getItem("registro"));if(Array.isArray(n))notas=n.filter(x=>x&&typeof x.t==="string")}catch(e){}
+function guardar(){try{localStorage.setItem("registro",JSON.stringify(notas))}catch(e){}
+ $("notas").replaceChildren(...notas.map((n,i)=>{const li=el("li",n.h+"  "+n.t+" "),x=el("button","Quitar");x.style.padding="2px 8px";x.onclick=()=>{notas.splice(i,1);guardar()};li.style.marginBottom="8px";li.append(x);return li}));
+ $("vacio").hidden=notas.length>0;$("salida").hidden=true}
+function anotar(t){notas.push({h:new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),t});guardar()}
+$("anota").onclick=()=>{const t=$("nota").value.trim();if(!t)return;anotar(t);$("nota").value=""};
+$("resumen").onclick=()=>{if(!notas.length)return;const r="Resumen de la partida ("+new Date().toLocaleDateString("es-ES")+")\n"+notas.map(n=>"- "+n.h+" "+n.t).join("\n");$("salida").value=r;$("salida").hidden=false;copiar($("resumen"),r,()=>$("salida").select())};
+let seguro=false;
+$("borrar").onclick=()=>{if(!notas.length)return;if(!seguro){seguro=true;$("borrar").textContent="Pulsa otra vez para borrar";setTimeout(()=>{seguro=false;$("borrar").textContent="Borrar todo"},3000);return}seguro=false;$("borrar").textContent="Borrar todo";notas=[];guardar()};
+pinta("Expedición");guardar();
+})();
 </script>
 </body>
 </html>
