@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Portal de narraciones</title>
 <style>
-:root{color-scheme:dark;--bg:#0b120e;--panel:#131d17;--line:#2b3b30;--fg:#eef0e8;--muted:#9cae9f;--accent:#c9a96a;--screen:#06120d;--bad:#e59a86}
+:root{color-scheme:dark;--bg:#0b120e;--panel:#131d17;--line:#2b3b30;--fg:#eef0e8;--muted:#9cae9f;--accent:#c9a96a;--screen:#06120d;--bad:#e59a86;--ok:#95c9a3}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
 main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
@@ -22,18 +22,24 @@ legend,label.t{font-weight:700;margin-bottom:8px;display:block;padding:0}
 .chips span{display:block;border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
 .chips input:checked+span{background:var(--accent);border-color:var(--accent);color:#151004}
 .chips input:focus-visible+span,:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-input[type=text],textarea{box-sizing:border-box;width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font:inherit}
-textarea{min-height:90px;resize:vertical}
+input[type=text],input[type=password],select,textarea{box-sizing:border-box;width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font:inherit}
+textarea{min-height:110px;resize:vertical}
 button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 16px;cursor:pointer}
 button.main{background:var(--accent);border-color:var(--accent);color:#151004;font-weight:700}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:wait}
 .screen{background:radial-gradient(ellipse at center,#10241a,var(--screen) 75%);border:1px solid var(--line);min-height:120px;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
 .screen p{margin:0;font:400 20px/1.6 Georgia,serif;overflow-wrap:anywhere;min-width:0}
 .small{color:var(--muted);font-size:14px;margin:0}
+.ok{color:var(--ok);font-size:14px;margin:0}
 .err{color:var(--bad);font-size:14px;margin:0}
 .level{font:400 22px Georgia,serif;color:var(--accent);margin:0}
 a{color:var(--accent)}
 ul{margin:0;padding-left:20px}
+details.cfg{border:1px solid var(--line);border-radius:6px;padding:10px 14px;background:#0f1812}
+details.cfg summary{cursor:pointer;color:var(--muted);font-size:14px;font-weight:600}
+details.cfg .stack{margin-top:12px;gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.grid2{grid-template-columns:1fr}}
 </style>
 <style>
 body{background:radial-gradient(ellipse at 50% 0,#16281e,var(--bg) 60%) fixed var(--bg)}
@@ -68,26 +74,54 @@ section:not([hidden]),#opts>div{animation:entra .4s ease both}
 <main>
 <div class="portada"><svg viewBox="0 0 600 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="600" height="200" fill="#0e1b17"/><circle cx="438" cy="50" r="26" fill="#d9c28a"/><rect x="0" y="96" width="18" height="12" fill="#22332a"/><rect x="30" y="96" width="18" height="12" fill="#22332a"/><rect x="60" y="96" width="18" height="12" fill="#22332a"/><rect x="90" y="96" width="18" height="12" fill="#22332a"/><rect x="120" y="96" width="18" height="12" fill="#22332a"/><rect x="150" y="96" width="18" height="12" fill="#22332a"/><rect x="180" y="96" width="18" height="12" fill="#22332a"/><rect x="210" y="96" width="18" height="12" fill="#22332a"/><rect x="240" y="96" width="18" height="12" fill="#22332a"/><rect x="270" y="96" width="18" height="12" fill="#22332a"/><rect x="300" y="96" width="18" height="12" fill="#22332a"/><rect x="330" y="96" width="18" height="12" fill="#22332a"/><rect x="360" y="96" width="18" height="12" fill="#22332a"/><rect x="390" y="96" width="18" height="12" fill="#22332a"/><rect x="420" y="96" width="18" height="12" fill="#22332a"/><rect x="450" y="96" width="18" height="12" fill="#22332a"/><rect x="480" y="96" width="18" height="12" fill="#22332a"/><rect x="510" y="96" width="18" height="12" fill="#22332a"/><rect x="540" y="96" width="18" height="12" fill="#22332a"/><rect x="570" y="96" width="18" height="12" fill="#22332a"/><rect y="106" width="600" height="94" fill="#22332a"/><path d="M0 128H600" stroke="#1a2921" stroke-width="2"/><path d="M0 150H600" stroke="#1a2921" stroke-width="2"/><path d="M0 172H600" stroke="#1a2921" stroke-width="2"/><path d="M276 200V160a24 24 0 0 1 48 0v40z" fill="#0b120e"/><polygon opacity=".55" fill="#14241c" points="-4,200 -4,180 -17,180 -6,156 -12,156 0,120 12,156 6,156 17,180 4,180 4,200"/><polygon opacity=".55" fill="#14241c" points="34,200 34,183 21,183 32,162 26,162 38,131 50,162 44,162 55,183 42,183 42,200"/><polygon opacity=".55" fill="#14241c" points="72,200 72,179 59,179 70,153 64,153 76,115 88,153 82,153 93,179 80,179 80,200"/><polygon opacity=".55" fill="#14241c" points="110,200 110,175 97,175 108,144 102,144 114,99 126,144 120,144 131,175 118,175 118,200"/><polygon opacity=".55" fill="#14241c" points="148,200 148,184 135,184 146,165 140,165 152,137 164,165 158,165 169,184 156,184 156,200"/><polygon opacity=".55" fill="#14241c" points="186,200 186,184 173,184 184,165 178,165 190,136 202,165 196,165 207,184 194,184 194,200"/><polygon opacity=".55" fill="#14241c" points="224,200 224,176 211,176 222,148 216,148 228,106 240,148 234,148 245,176 232,176 232,200"/><polygon opacity=".55" fill="#14241c" points="262,200 262,184 249,184 260,164 254,164 266,134 278,164 272,164 283,184 270,184 270,200"/><polygon opacity=".55" fill="#14241c" points="300,200 300,179 287,179 298,154 292,154 304,117 316,154 310,154 321,179 308,179 308,200"/><polygon opacity=".55" fill="#14241c" points="338,200 338,176 325,176 336,147 330,147 342,103 354,147 348,147 359,176 346,176 346,200"/><polygon opacity=".55" fill="#14241c" points="376,200 376,184 363,184 374,165 368,165 380,137 392,165 386,165 397,184 384,184 384,200"/><polygon opacity=".55" fill="#14241c" points="414,200 414,177 401,177 412,149 406,149 418,108 430,149 424,149 435,177 422,177 422,200"/><polygon opacity=".55" fill="#14241c" points="452,200 452,182 439,182 450,160 444,160 456,127 468,160 462,160 473,182 460,182 460,200"/><polygon opacity=".55" fill="#14241c" points="490,200 490,184 477,184 488,166 482,166 494,138 506,166 500,166 511,184 498,184 498,200"/><polygon opacity=".55" fill="#14241c" points="528,200 528,184 515,184 526,164 520,164 532,135 544,164 538,164 549,184 536,184 536,200"/><polygon opacity=".55" fill="#14241c" points="566,200 566,178 553,178 564,152 558,152 570,113 582,152 576,152 587,178 574,178 574,200"/><polygon opacity=".55" fill="#14241c" points="604,200 604,178 591,178 602,153 596,153 608,114 620,153 614,153 625,178 612,178 612,200"/><polygon fill="#08100c" points="-12,200 -12,181 -29,181 -14,159 -23,159 -6,125 11,159 2,159 17,181 -0,181 -0,200"/><polygon fill="#08100c" points="18,200 18,175 1,175 16,146 7,146 24,101 41,146 32,146 47,175 30,175 30,200"/><polygon fill="#08100c" points="53,200 53,185 36,185 51,167 42,167 59,140 76,167 67,167 82,185 65,185 65,200"/><polygon fill="#08100c" points="97,200 97,187 80,187 95,171 86,171 103,148 120,171 111,171 126,187 109,187 109,200"/><polygon fill="#08100c" points="486,200 486,187 469,187 484,172 475,172 492,149 509,172 500,172 515,187 498,187 498,200"/><polygon fill="#08100c" points="523,200 523,188 506,188 521,172 512,172 529,150 546,172 537,172 552,188 535,188 535,200"/><polygon fill="#08100c" points="556,200 556,180 539,180 554,155 545,155 562,118 579,155 570,155 585,180 568,180 568,200"/><polygon fill="#08100c" points="599,200 599,184 582,184 597,165 588,165 605,137 622,165 613,165 628,184 611,184 611,200"/></svg></div>
 <h1>Portal de narraciones</h1>
-<p class="small">El juego permite un máximo de <strong>200 caracteres</strong> por narración.</p>
+<p class="small">Corrector y reformulador narrativo. Máximo <strong>200 caracteres</strong>.</p>
 <div class="tabs" role="tablist">
-<button role="tab" id="tab-crear">Crear</button>
+<button role="tab" id="tab-crear">Mejorar</button>
 <button role="tab" id="tab-corregir">Corregir</button>
 <button role="tab" id="tab-banco">Banco</button>
 <button role="tab" id="tab-registro">Registro</button>
 </div>
 
 <section id="crear">
-<fieldset><legend>Tipo de narración</legend><div class="chips" id="tipos"></div>
-<input type="text" id="otrotipo" maxlength="100" placeholder="Describe cómo la quieres: épica, triste, de terror..." aria-label="Otro tipo de narración" style="margin-top:8px" hidden></fieldset>
-<fieldset><legend>Participantes</legend><div class="chips" id="quien"></div></fieldset>
-<input type="text" id="otro" maxlength="40" placeholder="Otro: nombre con artículo, ej. los Mercaderes" aria-label="Otro participante">
-<div><label class="t" for="lugar">Lugar (opcional)</label><input type="text" id="lugar" maxlength="40" placeholder="Bosque, muralla, cuartel..."></div>
-<div><label class="t" for="ctx">Contexto (saldrá tal cual en la narración)</label>
-<textarea id="ctx" maxlength="160" placeholder="Algunos titanes despertaban con demasiada energía."></textarea></div>
-<div><label class="t" for="spec">Especificaciones (opcional)</label><input type="text" id="spec" maxlength="100" placeholder="Ej.: más corto, sin pregunta">
-<p class="small">Entiende: más corto, con pregunta, sin pregunta, con suspense, con exclamación, sin lugar.</p></div>
-<div class="row"><button class="main" id="gen">Crear narración</button></div>
+<div>
+<label class="t" for="ctx">Tu narración</label>
+<textarea id="ctx" maxlength="1000" placeholder="El silencio en los carruajes, seria notable. La falta de muchos compañeros seria el culpable de ese silencio"></textarea>
+<p class="small" id="cc">0 / 200 caracteres</p>
+</div>
+<fieldset><legend>Modo de mejora</legend>
+<div class="chips" id="modos">
+<label><input type="radio" name="modo" value="pulir" checked><span>Corregir y reformular</span></label>
+<label><input type="radio" name="modo" value="solo"><span>Solo corrección</span></label>
+</div>
+<p class="small" style="margin-top:6px">No añade introducciones, conclusiones, personajes, lugares ni acontecimientos que no estén en tu texto.</p>
+</fieldset>
+
+<details class="cfg" id="ai-cfg">
+<summary>Conectar IA para reformulación avanzada (opcional)</summary>
+<div class="stack">
+<div>
+<label class="t" for="ai-prov">Motor</label>
+<select id="ai-prov">
+<option value="local">Sin API (LanguageTool + reglas locales)</option>
+<option value="gemini">Google Gemini (requiere API key)</option>
+<option value="openai">Compatible con OpenAI (requiere API key)</option>
+</select>
+</div>
+<div id="ai-fields" class="stack" hidden>
+<div class="grid2">
+<div><label class="t" for="ai-model">Modelo</label><input type="text" id="ai-model" placeholder="gemini-2.5-flash"></div>
+<div><label class="t" for="ai-key">API key (solo en este navegador)</label><input type="password" id="ai-key" autocomplete="off" placeholder="Pega tu clave"></div>
+</div>
+<div id="ai-url-wrap" hidden><label class="t" for="ai-url">Endpoint URL</label><input type="text" id="ai-url" value="https://api.openai.com/v1/chat/completions"></div>
+<p class="small">La IA recibe reglas estrictas: solo corrige y mejora el estilo del texto original, sin añadir contexto ni superar 200 caracteres. La clave se guarda únicamente en el <code>localStorage</code> de tu navegador.</p>
+</div>
+</div>
+</details>
+
+<div class="row"><button class="main" id="gen">Mejorar narración</button></div>
+<p class="small" id="motor-info">Motor activo: LanguageTool (<a href="https://languagetool.org/legal/privacy" target="_blank">privacidad</a>) + reglas locales.</p>
 <p class="err" id="e1" role="alert" hidden></p>
+<p class="ok" id="n1" role="status" hidden></p>
 <div id="opts" class="stack" aria-live="polite"></div>
 <div id="hist" class="stack" hidden><h2>Historial (guardado en este navegador)</h2><div id="hl" class="stack"></div></div>
 </section>
@@ -105,14 +139,16 @@ section:not([hidden]),#opts>div{animation:entra .4s ease both}
 <h2>Con las faltas corregidas</h2>
 <div id="fixed"></div>
 <div id="chg"><h2>Cambios</h2><ul id="list"></ul></div>
-<h2>Una idea para mejorarla un poco</h2>
-<div id="better"></div>
+<div id="better-wrap"><h2>Versión reformulada (sin añadir contenido)</h2>
+<div id="better"></div></div>
 </div>
 </section>
+
 <section id="banco" hidden>
 <div><label class="t" for="sit">Situación</label><div class="chips" id="sit"></div></div>
 <div id="bl" style="display:flex;flex-direction:column;gap:14px"></div>
 </section>
+
 <section id="registro" hidden>
 <div><label class="t" for="nota">¿Qué ha pasado?</label><textarea id="nota" maxlength="300" placeholder="La Legión encontró la carreta volcada junto al bosque."></textarea></div>
 <div class="row"><button class="main" id="anota">Anotar</button></div>
@@ -126,337 +162,408 @@ section:not([hidden]),#opts>div{animation:entra .4s ease both}
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 
-/* ---------- FRASES: puedes editarlas o añadir más ----------
- a = arranques (acaban en coma), s = frases de ambiente, f = finales con participantes {q}, g = finales sin ellos */
-const TIPOS={
- "Normal": {
-  "a": [
-   "Con los primeros rayos del sol,",
-   "A media mañana,",
-   "Poco después del toque de diana,",
-   "Al abrirse las puertas,",
-   "Al caer la tarde,",
-   "Mientras la niebla se disipaba,",
-   "Al cabo de unos minutos,",
-   "Según los últimos informes,"
-  ],
-  "s": [
-   "La actividad volvería poco a poco a la zona.",
-   "Un mensajero llegaría al campamento.",
-   "El viento comenzaría a cambiar de dirección.",
-   "Las campanas anunciarían el cambio de turno.",
-   "A lo lejos se distinguiría una columna de polvo."
-  ],
-  "f": [
-   "Todo ocurriría a poca distancia de {q}.",
-   "La noticia no tardaría en llegar hasta {q}.",
-   "La zona afectada quedaría cerca de {q}.",
-   "Los primeros indicios aparecerían ante {q}.",
-   "El cambio se produciría junto a la posición de {q}.",
-   "Un aviso llegaría hasta {q}."
-  ],
-  "g": [
-   "La tranquilidad podría no durar mucho.",
-   "El ambiente comenzaría a cambiar.",
-   "Todavía quedaría mucho por aclarar.",
-   "Desde la distancia se percibiría movimiento."
-  ]
- },
- "Intensa": {
-  "a": [
-   "De repente,",
-   "Antes de que sonara la alarma,",
-   "Entre una nube de polvo,",
-   "En cuestión de segundos,",
-   "Tras un fuerte estruendo,",
-   "Sin previo aviso,"
-  ],
-  "s": [
-   "El suelo comenzaría a temblar.",
-   "Una bengala roja cruzaría el cielo.",
-   "Las campanas empezarían a repicar.",
-   "Los caballos se mostrarían inquietos.",
-   "Un crujido recorrería la zona."
-  ],
-  "f": [
-   "El temblor se sentiría bajo los pies de {q}.",
-   "Las pisadas sonarían cada vez más cerca de {q}.",
-   "Una sombra enorme se proyectaría sobre {q}.",
-   "El estruendo llegaría hasta la posición de {q}.",
-   "El polvo comenzaría a envolver a {q}.",
-   "El peligro podría encontrarse cerca de {q}."
-  ],
-  "g": [
-   "Las pisadas sonarían cada vez más cerca.",
-   "La tensión aumentaría por momentos.",
-   "Algo se aproximaría entre los árboles.",
-   "El polvo apenas dejaría ver."
-  ]
- },
- "Pacífica": {
-  "a": [
-   "Bajo un cielo despejado,",
-   "Con la brisa de la mañana,",
-   "Lejos del ruido de la ciudad,",
-   "Mientras el sol calentaba los tejados,",
-   "Por primera vez en semanas,",
-   "Al amparo de la noche,"
-  ],
-  "s": [
-   "Los pájaros regresarían a los árboles.",
-   "El río correría sin prisa.",
-   "Un olor a pan recién hecho llenaría el aire.",
-   "Las hogueras se apagarían despacio.",
-   "El viento movería suavemente la hierba."
-  ],
-  "f": [
-   "La calma se extendería alrededor de {q}.",
-   "Nada parecería alterar el entorno de {q}.",
-   "El silencio envolvería a {q}.",
-   "Un ambiente sereno rodearía a {q}.",
-   "La brisa llegaría hasta {q}.",
-   "El lugar ofrecería un respiro a {q}."
-  ],
-  "g": [
-   "Todo parecería estar en orden.",
-   "La zona permanecería en silencio.",
-   "Nada haría presagiar cambios.",
-   "La jornada transcurriría sin sobresaltos."
-  ]
- },
- "Misterio": {
-  "a": [
-   "Entre la espesa niebla,",
-   "Poco antes del amanecer,",
-   "En el más absoluto silencio,",
-   "Junto al linde del bosque,",
-   "Al apagarse las antorchas,",
-   "De manera inexplicable,"
-  ],
-  "s": [
-   "Unas huellas terminarían en mitad del claro.",
-   "Una puerta cerrada aparecería abierta.",
-   "Los cuervos permanecerían inmóviles.",
-   "Un farol se apagaría sin viento.",
-   "Los pájaros dejarían de cantar."
-  ],
-  "f": [
-   "Un ruido extraño llegaría hasta {q}.",
-   "Una silueta se dejaría ver a lo lejos, frente a {q}.",
-   "Un rastro reciente aparecería cerca de {q}.",
-   "Algo se movería en los alrededores de {q}.",
-   "Un objeto fuera de lugar aparecería ante {q}.",
-   "El silencio comenzaría a rodear a {q}."
-  ],
-  "g": [
-   "Nadie sabría explicar su origen.",
-   "Algo no parecería encajar.",
-   "El origen seguiría sin conocerse.",
-   "Una silueta se dejaría ver a lo lejos."
-  ]
- },
- "Duda abierta": {
-  "a": [
-   "Al parecer,",
-   "Según se rumoreaba,",
-   "Por alguna razón desconocida,",
-   "Contra todo pronóstico,",
-   "De un momento a otro,",
-   "Sin motivo aparente,"
-  ],
-  "s": [
-   "Los informes no coincidirían.",
-   "Un rumor correría de boca en boca.",
-   "Una señal llegaría desde el exterior.",
-   "Las marcas apuntarían en direcciones opuestas.",
-   "Un caballo regresaría sin jinete."
-  ],
-  "f": [
-   "¿Qué significaría aquello para {q}?",
-   "¿Llegaría la noticia a tiempo hasta {q}?",
-   "¿Qué aguardaba ahora a {q}?",
-   "¿Sería seguro el camino para {q}?",
-   "¿Habría algo más cerca de {q}?",
-   "¿Sería una advertencia para {q}?"
-  ],
-  "g": [
-   "¿Sería una simple casualidad?",
-   "¿Qué lo habría provocado?",
-   "¿Se trataría de un hecho aislado?",
-   "¿Habría alguien más en la zona?"
-  ]
- },
- "Humor": {
-  "a": [
-   "Antes incluso del desayuno,",
-   "Con muy mal sentido de la oportunidad,",
-   "En pleno bostezo general,",
-   "Justo a la hora del descanso,",
-   "Como si no hubiera otro momento,",
-   "Poco después de servirse el café,"
-  ],
-  "s": [
-   "Un caballo se negaría a avanzar.",
-   "El café parecería haberse terminado.",
-   "Unos ronquidos se oirían a lo lejos.",
-   "Un informe aparecería lleno de migas.",
-   "Una bota solitaria colgaría de un árbol."
-  ],
-  "f": [
-   "El percance ocurriría justo al lado de {q}.",
-   "La curiosa escena tendría lugar ante {q}.",
-   "El ruido llegaría hasta {q}.",
-   "La sorpresa aparecería frente a {q}.",
-   "El desorden alcanzaría la posición de {q}.",
-   "Una situación poco habitual aguardaría a {q}."
-  ],
-  "g": [
-   "La mañana prometería ser larga.",
-   "La escena resultaría poco habitual.",
-   "Nadie reconocería haber sido.",
-   "El manual no parecería contemplarlo."
-  ]
- }
-};
-/* Tonos para la opción "Otra" */
-const EXTRA={
- "Épica": {
-  "a": [
-   "Al sonar el cuerno,",
-   "Con las puertas abiertas de par en par,",
-   "Bajo los estandartes al viento,",
-   "Frente a la inmensidad del exterior,"
-  ],
-  "s": [
-   "El cuerno resonaría sobre la muralla.",
-   "Los estandartes ondearían con fuerza.",
-   "Las puertas comenzarían a abrirse."
-  ],
-  "f": [
-   "El sonido del cuerno llegaría hasta {q}.",
-   "El horizonte se abriría ante {q}.",
-   "La ciudad entera observaría a {q}."
-  ],
-  "g": [
-   "El momento parecería decisivo.",
-   "La muralla quedaría en silencio.",
-   "El exterior aguardaría."
-  ]
- },
- "Triste": {
-  "a": [
-   "Bajo una lluvia fina,",
-   "Sin canciones ni estandartes,",
-   "Al pasar lista,",
-   "Con el cielo cubierto,"
-  ],
-  "s": [
-   "Una silla permanecería vacía.",
-   "Una capa seguiría colgada en su sitio.",
-   "La lluvia no daría tregua."
-  ],
-  "f": [
-   "El silencio se extendería alrededor de {q}.",
-   "Una mala noticia podría llegar hasta {q}.",
-   "El ambiente pesaría sobre el entorno de {q}."
-  ],
-  "g": [
-   "Pocas voces se oirían.",
-   "El camino parecería más largo.",
-   "Alguien seguiría esperando en la puerta."
-  ]
- },
- "Terror": {
-  "a": [
-   "En plena oscuridad,",
-   "Al apagarse la última antorcha,",
-   "Tras la puerta cerrada,",
-   "Cuando todo parecía dormido,"
-  ],
-  "s": [
-   "Algo arañaría la madera.",
-   "Una respiración se oiría muy cerca.",
-   "Unas pisadas se detendrían al otro lado."
-  ],
-  "f": [
-   "La respiración se oiría junto a {q}.",
-   "Unos ojos brillarían a poca distancia de {q}.",
-   "Las pisadas se detendrían cerca de {q}."
-  ],
-  "g": [
-   "La oscuridad no permitiría ver nada.",
-   "El silencio volvería de golpe.",
-   "Algo seguiría allí."
-  ]
- }
-};
-const QUIEN={"Tropa de Guarnición":"la Tropa de Guarnición","Legión de Exploración":"la Legión de Exploración","Policía Militar":"la Policía Militar","Cadetes":"los Cadetes","Cuerpo de Instructores":"el Cuerpo de Instructores","Guardia de Lis":"la Guardia de Lis"};
-
-function chips(box,names,type){names.forEach((n,i)=>{const l=el("label"),c=el("input"),s=el("span",n);c.type=type;c.name=box.id;c.value=n;c.checked=type==="radio"&&i===0;l.append(c,s);box.append(l)})}
-chips($("tipos"),Object.keys(TIPOS),"radio");chips($("quien"),Object.keys(QUIEN),"checkbox");
-{const l=document.createElement("label"),c=document.createElement("input"),s=document.createElement("span");c.type="radio";c.name="tipos";c.value="Otra";s.textContent="Otra";l.append(c,s);$("tipos").append(l);
-$("tipos").onchange=()=>{const otra=c.checked;$("otrotipo").hidden=!otra;if(otra)$("otrotipo").focus()}}
-
 function show(tab){for(const t of ["crear","corregir","banco","registro"]){$(t).hidden=t!==tab;$("tab-"+t).setAttribute("aria-selected",t===tab)}}
 for(const t of ["crear","corregir","banco","registro"])$("tab-"+t).onclick=()=>show(t);
 show("crear");
 
-const cap=s=>s.replace(/^([¿¡"'(\s]*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
-const punto=s=>/[.!?…]["')]*$/.test(s)?s:s+".";
-const juntar=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" y "+a[a.length-1];
-const barajar=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+/* ---------- Prompt estricto para IA opcional ---------- */
+const SYSTEM_PROMPT = `Actúa EXCLUSIVAMENTE como un CORRECTOR Y REFORMULADOR NARRATIVO en español. No eres un escritor que desarrolla historias.
 
-/* Saca n frases evitando las usadas hace poco */
-const usadas=[];
-function sacar(pool,n){const r=barajar(pool).sort((x,y)=>usadas.lastIndexOf(x)-usadas.lastIndexOf(y)).slice(0,n);usadas.push(...r);return barajar(r)}
-function crear(){
- $("e1").hidden=true;
- const who=[...document.querySelectorAll("#quien input:checked")].map(c=>QUIEN[c.value]);
- if($("otro").value.trim())who.push($("otro").value.trim());
- let ctx=$("ctx").value.trim();
- if(!who.length||!ctx){$("e1").textContent=!who.length?"Elige al menos un participante.":"Escribe un contexto.";$("e1").hidden=false;return}
- ctx=punto(cap(ctx));
- const elegido=document.querySelector("#tipos input:checked").value,propio=elegido==="Otra"?$("otrotipo").value.trim():"";
- if(elegido==="Otra"&&!propio){$("e1").textContent="Describe cómo quieres la narración.";$("e1").hidden=false;return}
- const spec=($("spec").value+" "+propio).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
- const corto=/corto|corta|breve/.test(spec),sinPreg=/sin preguntas?/.test(spec),conPreg=!sinPreg&&/pregunta/.test(spec),susp=/suspens|intriga/.test(spec),excl=/exclama|grito/.test(spec),sinLugar=/sin lugar/.test(spec);
- if($("spec").value.trim()&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No he entendido las especificaciones; se han creado sin ellas.";$("e1").hidden=false}
- let t=TIPOS[elegido];
- if(!t){
-  const d=propio.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const claves=[[/epic|heroic|gloria/,EXTRA["Épica"]],[/trist|melanc|drama|emotiv/,EXTRA["Triste"]],[/terror|miedo|horror|oscur/,EXTRA["Terror"]],[/intens|accion|urgen|peligr|batalla/,TIPOS["Intensa"]],[/pacif|tranquil|calma|relaj/,TIPOS["Pacífica"]],[/misteri|intrig|secret/,TIPOS["Misterio"]],[/dud|pregunta/,TIPOS["Duda abierta"]],[/humor|gracios|divertid|comic|risa/,TIPOS["Humor"]]];
-  const hallado=claves.find(([r])=>r.test(d));
-  t=hallado?hallado[1]:TIPOS["Normal"];
-  if(!hallado&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No reconozco ese tipo; se ha usado el tono normal.";$("e1").hidden=false}
+Tu trabajo consiste en:
+- Mejorar la redacción del texto proporcionado.
+- Corregir errores gramaticales y ortográficos.
+- Mejorar la fluidez y naturalidad de las frases.
+- Darle un tono narrativo, serio y cinematográfico.
+- Mantener exactamente la intención y el significado original.
+
+REGLAS INNEGOCIABLES:
+1. NO añadas introducciones.
+2. NO añadas conclusiones.
+3. NO inventes acontecimientos.
+4. NO introduzcas personajes, lugares o situaciones que no aparezcan en el texto original.
+5. NO amplíes el contexto narrativo.
+6. NO interpretes libremente lo que el usuario quiere decir.
+7. NO añadas frases antes o después del texto.
+8. Mantén una extensión similar a la original, salvo que sea necesario para mejorar su redacción.
+9. Máximo 200 caracteres (si la entrada supera 200, condénsala sin perder hechos ni sentido).
+10. Devuelve ÚNICAMENTE la narración corregida, sin comillas, sin prefijos, sin explicaciones ni comentarios.
+11. Si el texto ya está bien redactado, mantenlo prácticamente igual, sin modificarlo innecesariamente.
+
+EJEMPLO:
+ENTRADA: El silencio en los carruajes, seria notable. La falta de muchos compañeros seria el culpable de ese silencio
+SALIDA: El silencio en los carruajes sería notable. La ausencia de muchos compañeros sería la responsable de aquel silencio.`;
+
+const SYSTEM_PROMPT_SOLO = `Actúa EXCLUSIVAMENTE como un CORRECTOR ORTOGRÁFICO Y GRAMATICAL en español.
+Corrige únicamente errores ortográficos, de puntuación, tildes y concordancia gramatical.
+NO cambies el estilo ni el vocabulario salvo que sea un error gramatical claro.
+NO añadas introducciones, conclusiones, frases, personajes, lugares ni contexto.
+Máximo 200 caracteres.
+Devuelve ÚNICAMENTE el texto corregido, sin comillas ni explicaciones.`;
+
+/* ---------- Utilidades de texto ---------- */
+const MAX_CHARS = 200;
+const cap=s=>s.replace(/^([¿¡"'(\s]*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
+const punto=s=>!s||/[.!?…]["')]*$/.test(s)?s:s+".";
+const limpiarEspacios=s=>s
+ .replace(/\r?\n+/g," ")
+ .replace(/\s+/g," ")
+ .replace(/\.{4,}/g,"...")
+ .replace(/\s+([,.;:!?…])/g,"$1")
+ .replace(/([.!?…])([A-Za-zÁÉÍÓÚÜÑáéíóúüñ¿¡])/g,"$1 $2")
+ .replace(/,([^\s\d])/g,", $1")
+ .trim();
+
+const contarFrases=s=>{
+ const limpio=s.replace(/\.\.\./g,"…").trim();
+ if(!limpio)return 0;
+ return limpio.split(/(?<=[.!?…])\s+/).filter(Boolean).length;
+};
+
+/* ---------- Limpieza y validación estricta de salida de IA ---------- */
+function sanearSalidaIA(raw){
+ let s=String(raw||"").trim();
+ s=s.replace(/^```[\w]*\s*/,"").replace(/\s*```$/,"").trim();
+ s=s.replace(/^(?:SALIDA(?:\s+CORRECTA)?|NARRACI[ÓO]N(?:\s+CORREGIDA)?|RESULTADO|CORRECCI[ÓO]N)\s*:\s*/i,"").trim();
+ if((s.startsWith('"')&&s.endsWith('"'))||(s.startsWith("«")&&s.endsWith("»"))||(s.startsWith("“")&&s.endsWith("”"))){
+  s=s.slice(1,-1).trim();
  }
- const lugar=!sinLugar&&$("lugar").value.trim()?punto(cap($("lugar").value.trim())):"";
- const q=juntar(who);
- const conQ=x=>x.replace("{q}",()=>q).replace(/\ba el /g,"al ").replace(/\bde el /g,"del ");
- /* "Con el sol," + "Algunos titanes" -> "Con el sol, algunos titanes" (sin tocar nombres propios) */
- const sigue=/^(el|la|los|las|un|una|unos|unas|algunos|algunas|varios|varias|numerosos|alguien|algo|al)\b/i.test(ctx)?ctx[0].toLowerCase()+ctx.slice(1):null;
- const A=sacar(t.a,3),S=sacar(t.s,3);
- let F=t.f,G=t.g;
- const fija=conPreg?["¿Qué aguardaba ahora a {q}?","¿Qué lo habría provocado?","¿Habría alguien más en la zona?"]:susp?["Algo no parecería ir bien cerca de {q}...","Entonces, un ruido sonaría a lo lejos...","La calma podría no durar..."]:excl?["¡Algo se movería cerca de {q}!","¡El suelo volvería a temblar!","¡Una bengala cruzaría el cielo!"]:null;
- if(fija){F=fija;G=fija}
- if(sinPreg){const limpia=(l,alt)=>{const r=l.filter(x=>!x.includes("?"));return r.length>2?r:alt};
-  F=limpia(F,["El cambio se produciría cerca de {q}.","La noticia llegaría hasta {q}.","Todo ocurriría ante {q}."]);G=limpia(G,["El ambiente comenzaría a cambiar.","La tensión iría en aumento.","El origen aún se desconocería."])}
- const f=sacar(F,3).map(conQ),g=sacar(G,3).map(conQ);
- const arranca=a=>sigue?a+" "+sigue:ctx;
- const formas=barajar([
-  [[lugar,arranca(A[0]),f[0]],[arranca(A[0]),f[0]],[ctx,f[0]]],
-  [[S[1],ctx,f[1]],[ctx,f[1]],[ctx,g[1]]],
-  [[ctx,f[2],g[2]],[ctx,f[2]],[arranca(A[2]),g[2]]]
- ]);
- const list=formas.map((pr,i)=>{
-  const pruebas=corto?[[arranca(A[i])],[ctx,g[i]],[ctx]]:[...pr,[ctx]];
-  return pruebas.map(p=>p.filter(Boolean).join(" ")).find(x=>x.length<=200)||ctx;
+ return punto(cap(limpiarEspacios(s)));
+}
+
+function validarSalidaIA(entrada,salida){
+ const avisos=[];
+ if(!salida)return {ok:false,error:"La IA devolvió una respuesta vacía.",avisos};
+ if(salida.length>MAX_CHARS){
+  avisos.push(`La salida tiene ${salida.length} caracteres y supera el máximo de ${MAX_CHARS}.`);
+ }
+ const fIn=contarFrases(entrada),fOut=contarFrases(salida);
+ if(fOut>fIn){
+  avisos.push(`Aviso: la IA devolvió ${fOut} frases frente a ${fIn} en el original. Revisa que no haya añadido nada.`);
+ }
+ if(entrada.length<=170&&salida.length>entrada.length*1.35+25){
+  avisos.push("Aviso: la salida es bastante más larga que el original. Revisa que no haya ampliado el contexto.");
+ }
+ return {ok:true,avisos};
+}
+
+/* ---------- Reglas locales de ortografía, gramática y puntuación ---------- */
+function corregirGramaticaLocal(texto){
+ const cambios=[];
+ let s=texto;
+ const aplicar=(regex,reemplazo,nota)=>{
+  const next=s.replace(regex,reemplazo);
+  if(next!==s){cambios.push(nota);s=next}
+ };
+
+ // 1. Eliminar coma indebida entre sujeto (sintagma nominal inicial sin comas) y verbo principal
+ const sujetoVerbo=/^((?:El|La|Los|Las|Un|Una|Unos|Unas|Su|Sus|Mi|Mis|Tu|Tus|Nuestro|Nuestra|Nuestros|Nuestras|Este|Esta|Estos|Estas|Ese|Esa|Esos|Esas|Aquel|Aquella|Aquellos|Aquellas)\s+[^,.!?;:()]{2,55}),\s+(?=(?:sería|seria|era|eran|fue|fueron|estaba|estaban|estaría|estarían|había|habían|habría|habrían|parecía|parecían|parecería|parecerían|quedaba|quedaban|quedaría|quedarían|permanecía|permanecían|permanecería|permanecerían|sonaba|sonaban|sonaría|sonarían|llegaba|llegaban|llegaría|llegarían|aparecía|aparecían|aparecería|aparecerían|continuaba|continuaban|seguía|seguían|es|son|resultaba|resultaría)\b)/i;
+ // Procesar por cada frase individualmente para no cruzar límites de oración
+ const partes=s.split(/((?<=[.!?…])\s+)/);
+ let comaQuitada=false;
+ const nuevasPartes=partes.map(p=>{
+  if(/^\s+$/.test(p))return p;
+  const n=p.replace(sujetoVerbo,"$1 ");
+  if(n!==p)comaQuitada=true;
+  return n;
  });
- const unicas=[...new Set(list)];
- $("opts").replaceChildren(...unicas.map(x=>card(x,true)));
- hist=[...unicas,...hist].slice(0,15);
- try{localStorage.setItem("narraciones",JSON.stringify(hist))}catch(e){}
- drawHistory(unicas.length);
- $("gen").textContent="Crear otras";
+ if(comaQuitada){
+  s=nuevasPartes.join("");
+  cambios.push("Eliminada coma indebida entre sujeto y verbo.");
+ }
+
+ // 2. Condicional "seria" -> "sería" solo en contexto verbal claro (sin tocar el adjetivo "mirada seria", "muy seria", etc.)
+ s=s.replace(/((?:\S+\s+){0,2})(?<!\p{L})(seria)(?!\p{L})(\s+(?:el|la|los|las|un|una|unos|unas|notable|evidente|imposible|posible|necesari[oa]|suficiente|difícil|dificil|fácil|facil|responsable|culpable|capaz|peligros[oa]|extrañ[oa]|mejor|peor|inútil|inutil|distint[oa]|diferente|demasiado|muy|tan|más|mas|algo|nada|todo|lo|quien|constante|total|absolut[oa]|clar[oa]|enorme|terrible|larg[oa]|cort[oa]|segur[oa]|inciert[oa]|breve|grave|similar|obvi[oa]|igual|fuerte|débil|debil|intens[oa]|complicad[oa])(?!\p{L}))/giu,(m,prev,pal,post)=>{
+  if(/(?<!\p{L})(?:una?|la|muy|tan|bastante|más|mas|demasiado|era|es|fue|sea|parece|parecía|mirada|voz|expresión|cara|actitud|persona|situación|mujer|hombre|cosa|herida|amenaza|cuestión|pregunta|tono|gesto|rostro|postura)\s+$/iu.test(prev))return m;
+  cambios.push("«"+pal+"» → «sería»: tilde en condicional.");
+  const fixed=pal[0]==="S"?"Sería":"sería";
+  return prev+fixed+post;
+ });
+
+ // 3. Tildes inequívocas frecuentes en narración
+ const tildes=[
+  ["habia","había"],["habian","habían"],["habria","habría"],["habrian","habrían"],
+  ["podria","podría"],["podrian","podrían"],["debia","debía"],["deberia","debería"],["deberian","deberían"],
+  ["parecia","parecía"],["parecian","parecían"],["pareceria","parecería"],["parecerian","parecerían"],
+  ["tenia","tenía"],["tenian","tenían"],["tendria","tendría"],["estaria","estaría"],["estarian","estarían"],
+  ["venia","venía"],["venian","venían"],["vendria","vendría"],["seguiria","seguiría"],["seguirian","seguirían"],
+  ["oiria","oiría"],["oirian","oirían"],["haria","haría"],["harian","harían"],["salia","salía"],["saldria","saldría"],
+  ["volvia","volvía"],["volveria","volvería"],["queria","quería"],["sabia","sabía"],["podia","podía"],["podian","podían"],
+  ["tambien","también"],["despues","después"],["ademas","además"],["quizas","quizás"],["quiza","quizá"],
+  ["dificil","difícil"],["facil","fácil"],["inutil","inútil"],["unico","único"],["unica","única"],
+  ["ultimo","último"],["ultima","última"],["ultimos","últimos"],["ultimas","últimas"],
+  ["proximo","próximo"],["proxima","próxima"],["rapido","rápido"],["rapida","rápida"],
+  ["ningun","ningún"],["algun","algún"],["segun","según"],["detras","detrás"],["jamas","jamás"],
+  ["aqui","aquí"],["alli","allí"],["ahi","ahí"],["asi","así"],
+  ["titan","titán"],["legion","legión"],["policia","policía"],["corazon","corazón"],
+  ["razon","razón"],["explicacion","explicación"],["situacion","situación"],
+  ["direccion","dirección"],["posicion","posición"],["expedicion","expedición"],
+  ["guarnicion","guarnición"],["reunion","reunión"],["vision","visión"],["decision","decisión"],
+  ["presion","presión"],["tension","tensión"],["reaccion","reacción"],["sensacion","sensación"],
+  ["desaparicion","desaparición"],["confesion","confesión"],["intencion","intención"],["traicion","traición"]
+ ];
+ const preservarMay=(orig,rep)=>orig[0]===orig[0].toUpperCase()?rep[0].toUpperCase()+rep.slice(1):rep;
+ for(const [bad,good] of tildes){
+  const rx=new RegExp(`(?<!\\p{L})${bad}(?!\\p{L})`,"giu");
+  const next=s.replace(rx,m=>{
+   const r=preservarMay(m,good);
+   cambios.push(`«${m}» → «${r}»: tilde.`);
+   return r;
+  });
+  s=next;
+ }
+
+ // 4. Concordancia de género: sujeto femenino + "el culpable/responsable"
+ aplicar(
+  /((?<!\p{L})(?:[Ll]a|[Uu]na|[Ee]sa|[Ee]sta|[Aa]quella|[Ss]u)\s+(?:falta|ausencia|pérdida|perdida|desaparición|caída|llegada|presencia|muerte|huida|traición|decisión|duda|niebla|lluvia|tormenta|oscuridad|calma|tensión|sombra|razón|causa|culpa)(?!\p{L})[^.!?]{0,65}(?<!\p{L})(?:sería|era|fue|resultaría|parecía|es)\s+)el(\s+(?:culpable|responsable)(?!\p{L}))/gu,
+  "$1la$2",
+  "Concordancia de género: «el» → «la»."
+ );
+
+ // 5. Contracciones obligatorias (límites Unicode seguros con vocales acentuadas)
+ aplicar(/(?<!\p{L})a el(?!\p{L})/gu,"al","Contracción: «a el» → «al».");
+ aplicar(/(?<!\p{L})de el(?!\p{L})/gu,"del","Contracción: «de el» → «del».");
+
+ return {texto:s,cambios};
+}
+
+/* ---------- Pulido narrativo conservador (sin añadir frases ni contexto) ---------- */
+function pulirEstiloNarrativo(texto){
+ let s=texto;
+ const mejoras=[];
+
+ // 1. "La falta de [personas/colectivos]" -> "La ausencia de ..." (tono más serio y cinematográfico, mismo significado)
+ const nextFalta=s.replace(/((?<!\p{L})[Ll]a\s+)falta(\s+de\s+(?:much[oa]s|algun[oa]s|vari[oa]s|tant[oa]s|poc[oa]s|otros|otras|los|las|sus|mis|tus|nuestr[oa]s|compañer|soldad|aliad|camarad|guardi|cadet|caball|jinet|oficial|miembr|gente|personas|hombres|mujeres|explorador|reclut|testig))/gu,"$1ausencia$2");
+ if(nextFalta!==s){
+  s=nextFalta;
+  mejoras.push("«falta de» → «ausencia de» (tono más narrativo).");
+ }
+
+ // 2. "la/el culpable de" referido a una circunstancia/causa -> "la/el responsable de"
+ const nextCulpable=s.replace(/((?<!\p{L})(?:falta|ausencia|pérdida|caída|tensión|calma|niebla|silencio|tormenta|oscuridad|situación|decisión|duda|espera|distancia)(?!\p{L})[^.!?]{0,65}(?<!\p{L})(?:la|el)\s+)culpable(\s+(?:de|del)(?!\p{L}))/giu,"$1responsable$2");
+ if(nextCulpable!==s){
+  s=nextCulpable;
+  mejoras.push("«culpable» → «responsable» (registro más serio).");
+ }
+
+ // 3. Distancia narrativa cinematográfica cuando una segunda frase repite el mismo sustantivo con "ese/esa"
+ const frases=s.split(/((?<=[.!?…])\s+)/);
+ const sustantivosIntroducidos=new Set();
+ let huboDem=false;
+ for(let i=0;i<frases.length;i++){
+  if(/^\s+$/.test(frases[i]))continue;
+  let f=frases[i];
+  if(sustantivosIntroducidos.size>0){
+   f=f.replace(/(?<!\p{L})(ese|esa)\s+([a-záéíóúüñ]+)(?!\p{L})/giu,(m,dem,noun)=>{
+    if(sustantivosIntroducidos.has(noun.toLowerCase())){
+     huboDem=true;
+     const rep=dem.toLowerCase()==="ese"?"aquel":"aquella";
+     const out=dem[0]===dem[0].toUpperCase()?rep[0].toUpperCase()+rep.slice(1):rep;
+     return `${out} ${noun}`;
+    }
+    return m;
+   });
+   frases[i]=f;
+  }
+  for(const m of f.matchAll(/(?<!\p{L})(?:el|la|un|una)\s+(silencio|niebla|ruido|calma|temor|duda|miedo|tensión|lluvia|viento|oscuridad|vacío|frío|fuego|polvo|sonido|sombra|escena|presencia|ausencia|momento|espera|incertidumbre)(?!\p{L})/giu)){
+   sustantivosIntroducidos.add(m[1].toLowerCase());
+  }
+ }
+ if(huboDem){
+  s=frases.join("");
+  mejoras.push("«ese/esa» → «aquel/aquella» (distancia narrativa).");
+ }
+
+ return {texto:s,mejoras};
+}
+
+/* ---------- Consulta a LanguageTool ---------- */
+async function revisarConLanguageTool(texto){
+ const r=await fetch("https://api.languagetool.org/v2/check",{
+  method:"POST",
+  body:new URLSearchParams({text:texto,language:"es"})
+ });
+ if(!r.ok)throw r.status;
+ const data=await r.json();
+ let fixed=texto,changes=[],limit=texto.length;
+ /* De atrás hacia delante para no descuadrar las posiciones */
+ for(const m of [...data.matches].sort((a,b)=>b.offset-a.offset)){
+  const old=texto.substr(m.offset,m.length);
+  const rep=m.replacements[0]&&m.replacements[0].value;
+  if(rep===undefined||m.offset+m.length>limit)continue;
+  /* No tocar posibles nombres propios a mitad de frase */
+  if(m.rule&&m.rule.id&&m.rule.id.startsWith("MORFOLOGIK")&&m.offset>0&&/^\p{Lu}/u.test(old))continue;
+  /* Ignorar sugerencias de estilo que puedan añadir/quitar sentido innecesariamente */
+  if(m.rule&&m.rule.issueType==="style"&&Math.abs(rep.length-old.length)>12)continue;
+  fixed=fixed.slice(0,m.offset)+rep+fixed.slice(m.offset+m.length);
+  limit=m.offset;
+  changes.unshift("«"+old+"» → «"+rep+"»: "+m.message);
+ }
+ return {texto:fixed,cambios:changes};
+}
+
+/* ---------- Llamada a IA opcional (Gemini / OpenAI-compatible) ---------- */
+async function mejorarConIA(texto,soloCorreccion,cfg){
+ const sys=soloCorreccion?SYSTEM_PROMPT_SOLO:SYSTEM_PROMPT;
+ const userMsg=`ENTRADA:\n${texto}\n\nDevuelve únicamente la narración corregida.`;
+ if(cfg.prov==="gemini"){
+  const model=(cfg.model||"gemini-2.5-flash").trim();
+  const url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.key)}`;
+  const r=await fetch(url,{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    system_instruction:{parts:[{text:sys}]},
+    contents:[{role:"user",parts:[{text:userMsg}]}],
+    generationConfig:{temperature:0.2,maxOutputTokens:220}
+   })
+  });
+  if(!r.ok)throw new Error(`Gemini respondió con error ${r.status}.`);
+  const data=await r.json();
+  const out=data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts.map(p=>p.text||"").join("");
+  return sanearSalidaIA(out);
+ }
+ const url=(cfg.url||"https://api.openai.com/v1/chat/completions").trim();
+ const model=(cfg.model||"gpt-4o-mini").trim();
+ const r=await fetch(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+  body:JSON.stringify({
+   model,
+   temperature:0.2,
+   max_tokens:220,
+   messages:[
+    {role:"system",content:sys},
+    {role:"user",content:userMsg}
+   ]
+  })
+ });
+ if(!r.ok)throw new Error(`El proveedor de IA respondió con error ${r.status}.`);
+ const data=await r.json();
+ const out=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+ return sanearSalidaIA(out);
+}
+
+/* ---------- Persistencia de configuración de IA ---------- */
+function cargarCfgIA(){
+ try{
+  const c=JSON.parse(localStorage.getItem("ai_cfg")||"{}");
+  if(c.prov)$("ai-prov").value=c.prov;
+  if(c.model)$("ai-model").value=c.model;
+  if(c.key)$("ai-key").value=c.key;
+  if(c.url)$("ai-url").value=c.url;
+ }catch(e){}
+ actualizarUICfgIA();
+}
+function guardarCfgIA(){
+ const c={prov:$("ai-prov").value,model:$("ai-model").value.trim(),key:$("ai-key").value.trim(),url:$("ai-url").value.trim()};
+ try{localStorage.setItem("ai_cfg",JSON.stringify(c))}catch(e){}
+ actualizarUICfgIA();
+}
+function actualizarUICfgIA(){
+ const p=$("ai-prov").value;
+ $("ai-fields").hidden=p==="local";
+ $("ai-url-wrap").hidden=p!=="openai";
+ $("ai-model").placeholder=p==="gemini"?"gemini-2.5-flash":"gpt-4o-mini";
+ const info=p==="local"
+  ?"Motor activo: LanguageTool + reglas locales (sin API, no inventa contenido)."
+  :p==="gemini"
+   ?"Motor activo: Google Gemini con instrucciones estrictas de corrector/reformulador."
+   :"Motor activo: API compatible con OpenAI con instrucciones estrictas de corrector/reformulador.";
+ $("motor-info").textContent=info;
+}
+["ai-prov","ai-model","ai-key","ai-url"].forEach(id=>$(id).addEventListener("input",guardarCfgIA));
+$("ai-prov").addEventListener("change",()=>{
+ const p=$("ai-prov").value;
+ if(p==="gemini"&&(!$("ai-model").value.trim()||$("ai-model").value.trim()==="gpt-4o-mini"))$("ai-model").value="gemini-2.5-flash";
+ if(p==="openai"&&(!$("ai-model").value.trim()||$("ai-model").value.trim()==="gemini-2.5-flash"))$("ai-model").value="gpt-4o-mini";
+ guardarCfgIA();
+});
+cargarCfgIA();
+
+/* ---------- Contadores ---------- */
+function actualizarContador(inputId,labelId){
+ const n=$(inputId).value.trim().length;
+ $(labelId).textContent=n+" / "+MAX_CHARS+" caracteres"+(n>MAX_CHARS?": supera el límite del juego":"");
+ $(labelId).className=n>MAX_CHARS?"err":"small";
+}
+$("ctx").oninput=()=>actualizarContador("ctx","cc");
+$("mine").oninput=()=>actualizarContador("mine","mc");
+
+/* ---------- Acción principal: Mejorar narración ---------- */
+async function crear(){
+ $("e1").hidden=true;
+ $("n1").hidden=true;
+ const raw=limpiarEspacios($("ctx").value);
+ if(!raw){
+  $("e1").textContent="Escribe primero tu narración.";
+  $("e1").hidden=false;
+  return;
+ }
+ const solo=document.querySelector('input[name="modo"]:checked').value==="solo";
+ const cfg={
+  prov:$("ai-prov").value,
+  model:$("ai-model").value.trim(),
+  key:$("ai-key").value.trim(),
+  url:$("ai-url").value.trim()
+ };
+ $("gen").disabled=true;
+ $("gen").textContent="Mejorando...";
+
+ try{
+  let resultado="";
+  let avisos=[];
+
+  if(cfg.prov!=="local"){
+   if(!cfg.key){
+    throw new Error("Falta la API key en «Conectar IA» o cambia el motor a «Sin API».");
+   }
+   resultado=await mejorarConIA(raw,solo,cfg);
+   const val=validarSalidaIA(raw,resultado);
+   if(!val.ok)throw new Error(val.error);
+   avisos=val.avisos;
+  } else {
+   let actual=raw;
+   let sinLT=false;
+   try{
+    const lt=await revisarConLanguageTool(actual);
+    actual=lt.texto;
+   }catch(e){
+    sinLT=true;
+    avisos.push(e===429
+     ?"LanguageTool alcanzó el límite temporal; se aplicaron solo reglas locales."
+     :"Sin conexión con LanguageTool; se aplicaron solo reglas locales.");
+   }
+   const g=corregirGramaticaLocal(actual);
+   actual=g.texto;
+   if(!solo){
+    const p=pulirEstiloNarrativo(actual);
+    actual=p.texto;
+   }
+   resultado=punto(cap(limpiarEspacios(actual)));
+   if(resultado.length>MAX_CHARS){
+    avisos.push(`El resultado tiene ${resultado.length} caracteres y supera el máximo de ${MAX_CHARS}. Acorta ligeramente tu texto original.`);
+   }
+   if(resultado===raw&&!sinLT){
+    $("n1").textContent="Tu texto ya estaba bien redactado: se ha mantenido igual.";
+    $("n1").hidden=false;
+   }
+  }
+
+  $("opts").replaceChildren(card(resultado,true));
+  if(avisos.length){
+   $("e1").textContent=avisos.join(" ");
+   $("e1").hidden=false;
+  }
+  hist=[resultado,...hist.filter(x=>x!==resultado)].slice(0,15);
+  try{localStorage.setItem("narraciones",JSON.stringify(hist))}catch(e){}
+  drawHistory(1);
+ }catch(err){
+  $("e1").textContent=err&&err.message?err.message:"No se pudo procesar la narración. Inténtalo de nuevo.";
+  $("e1").hidden=false;
+ }finally{
+  $("gen").disabled=false;
+  $("gen").textContent="Mejorar narración";
+ }
 }
 $("gen").onclick=crear;
 
@@ -464,51 +571,49 @@ function card(text,review){
  const box=el("div"),screen=el("div","","screen"),p=el("p",text),row=el("div","","row"),c=el("button","Copiar");
  c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent="Copiado"}catch(e){getSelection().selectAllChildren(p);c.textContent="Selecciona y copia"}setTimeout(()=>c.textContent="Copiar",1800)};
  row.append(c);
- if(review){const v=el("button","Revisar esta");v.onclick=()=>{$("mine").value=text;count();$("res").hidden=true;show("corregir");$("mine").focus()};row.append(v)}
- row.append(el("span",text.length+" / 200"+(text.length>200?" (se pasa)":""),text.length>200?"err":"small"));
- screen.append(p);box.style.cssText="display:flex;flex-direction:column;gap:8px";box.append(screen,row);return box}
+ if(review){const v=el("button","Revisar esta");v.onclick=()=>{$("mine").value=text;actualizarContador("mine","mc");$("res").hidden=true;show("corregir");$("mine").focus()};row.append(v)}
+ row.append(el("span",text.length+" / "+MAX_CHARS+(text.length>MAX_CHARS?" (se pasa)":""),text.length>MAX_CHARS?"err":"small"));
+ screen.append(p);box.style.cssText="display:flex;flex-direction:column;gap:8px";box.append(screen,row);return box
+}
 
 let hist=[];
 try{const h=JSON.parse(localStorage.getItem("narraciones"));if(Array.isArray(h))hist=h.filter(t=>typeof t==="string")}catch(e){}
 function drawHistory(skip){const old=hist.slice(skip);$("hist").hidden=!old.length;$("hl").replaceChildren(...old.map(x=>card(x,true)))}
 drawHistory(0);
 
-function count(){const n=$("mine").value.trim().length;$("mc").textContent=n+" / 200 caracteres"+(n>200?": el juego no lo admitirá entero":"");$("mc").className=n>200?"err":"small"}
-$("mine").oninput=count;
-
+/* ---------- Pestaña Corregir (sin añadir preguntas ni frases) ---------- */
 $("fix").onclick=async()=>{
- const mine=$("mine").value.trim();$("e2").hidden=true;$("res").hidden=true;
+ const mine=limpiarEspacios($("mine").value);$("e2").hidden=true;$("res").hidden=true;
  if(!mine){$("e2").textContent="Escribe primero tu narración.";$("e2").hidden=false;return}
  $("fix").disabled=true;$("fix").textContent="Revisando...";
  try{
-  const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({text:mine,language:"es"})});
-  if(!r.ok)throw r.status;
-  const data=await r.json();
-  let fixed=mine,changes=[],limit=mine.length;
-  /* De atrás hacia delante para no descuadrar las posiciones */
-  for(const m of [...data.matches].sort((a,b)=>b.offset-a.offset)){
-   const old=mine.substr(m.offset,m.length),rep=m.replacements[0]&&m.replacements[0].value;
-   if(rep===undefined||m.offset+m.length>limit)continue;
-   /* No tocar posibles nombres propios a mitad de frase */
-   if(m.rule.id.startsWith("MORFOLOGIK")&&m.offset>0&&/^\p{Lu}/u.test(old))continue;
-   fixed=fixed.slice(0,m.offset)+rep+fixed.slice(m.offset+m.length);limit=m.offset;
-   changes.unshift("«"+old+"» → «"+rep+"»: "+m.message);
-  }
-  const final=punto(cap(fixed));
-  if(cap(fixed)!==fixed)changes.push("Mayúscula al empezar.");
-  if(final!==cap(fixed))changes.push("Punto al final.");
+  const lt=await revisarConLanguageTool(mine);
+  const loc=corregirGramaticaLocal(lt.texto);
+  const changes=[...lt.cambios,...loc.cambios];
+  const base=limpiarEspacios(loc.texto);
+  const final=punto(cap(base));
+  if(cap(base)!==base)changes.push("Mayúscula al empezar.");
+  if(final!==cap(base))changes.push("Punto al final.");
   const n=changes.length;
   $("level").textContent="Nivel: "+(n===0?"Excelente":n<=3?"Bien":"Mejorable");
-  $("cheer").textContent=n===0?"No se han detectado faltas. ¡Buen trabajo!":n<=3?"Muy buena base, solo hay pequeños detalles.":"La idea está ahí. Con estos retoques se leerá mucho mejor.";
-  $("list").replaceChildren(...changes.map(c=>el("li",c)));$("chg").hidden=!n;
+  $("cheer").textContent=n===0?"No se han detectado faltas. ¡Buen trabajo!":n<=3?"Muy buena base, solo hay pequeños detalles.":"Con estos retoques se leerá mucho mejor.";
+  $("list").replaceChildren(...changes.map(c=>el("li",c)));
+  $("chg").hidden=!n;
   $("fixed").replaceChildren(card(final));
-  let better=final;
-  const extra=" ¿Qué ocurrirá ahora?";
-  if(!/(\?|\.\.\.|…)$/.test(final)&&(final+extra).length<=200)better=final+extra;
-  $("better").replaceChildren(better===final?el("p",final.length>200?"Acórtala para que quepa en 200 caracteres.":"Ya deja un final abierto. Puedes usarla así.","small"):card(better));
+
+  const p=pulirEstiloNarrativo(final);
+  const better=punto(cap(limpiarEspacios(p.texto)));
+  if(better!==final&&better.length<=MAX_CHARS){
+   $("better").replaceChildren(card(better));
+  }else if(final.length>MAX_CHARS){
+   $("better").replaceChildren(el("p",`Acórtala para que quepa en ${MAX_CHARS} caracteres.`,"err"));
+  }else{
+   $("better").replaceChildren(el("p","Ya está bien redactada. No se ha añadido ni modificado nada innecesario.","small"));
+  }
   $("res").hidden=false;
  }catch(e){
-  $("e2").textContent=e===429?"Demasiadas revisiones seguidas. Espera un minuto.":"No se ha podido conectar con el corrector. Inténtalo de nuevo.";$("e2").hidden=false;
+  $("e2").textContent=e===429?"Demasiadas revisiones seguidas. Espera un minuto.":"No se ha podido conectar con el corrector. Inténtalo de nuevo.";
+  $("e2").hidden=false;
  }
  $("fix").disabled=false;$("fix").textContent="Revisar";
 };
