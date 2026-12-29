@@ -52,6 +52,8 @@ ul{margin:0;padding-left:20px}
 <div><label class="t" for="lugar">Lugar (opcional)</label><input type="text" id="lugar" maxlength="40" placeholder="Bosque, muralla, cuartel..."></div>
 <div><label class="t" for="ctx">Contexto (saldrá tal cual en la narración)</label>
 <textarea id="ctx" maxlength="160" placeholder="Algunos titanes despertaban con demasiada energía."></textarea></div>
+<div><label class="t" for="spec">Especificaciones (opcional)</label><input type="text" id="spec" maxlength="100" placeholder="Ej.: más corto, sin pregunta">
+<p class="small">Entiende: más corto, con pregunta, sin pregunta, con suspense, con exclamación, sin lugar.</p></div>
 <div class="row"><button class="main" id="gen">Crear narración</button></div>
 <p class="err" id="e1" role="alert" hidden></p>
 <div id="opts" class="stack" aria-live="polite"></div>
@@ -117,13 +119,19 @@ function crear(){
  let ctx=$("ctx").value.trim();
  if(!who.length||!ctx){$("e1").textContent=!who.length?"Elige al menos un participante.":"Escribe un contexto.";$("e1").hidden=false;return}
  ctx=punto(cap(ctx));
+ const spec=$("spec").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const corto=/corto|corta|breve/.test(spec),sinPreg=/sin preguntas?/.test(spec),conPreg=!sinPreg&&/pregunta/.test(spec),susp=/suspens|intriga/.test(spec),excl=/exclama|grito/.test(spec),sinLugar=/sin lugar/.test(spec);
+ if(spec.trim()&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No he entendido las especificaciones; se han creado sin ellas.";$("e1").hidden=false}
  const t=TIPOS[document.querySelector("#tipos input:checked").value];
- const lugar=$("lugar").value.trim()?punto(cap($("lugar").value.trim())):"";
- const q=juntar(who),ini=barajar(t.ini),fin=barajar(t.fin);
+ const lugar=!sinLugar&&$("lugar").value.trim()?punto(cap($("lugar").value.trim())):"";
+ const q=juntar(who),ini=barajar(t.ini);
+ let finales=conPreg?["¿Qué harían ahora?","¿Quién daría el primer paso?","¿Estaban preparados?"]:susp?["Pero algo no iba bien...","Y entonces, un ruido...","No estaban solos..."]:excl?["¡Todos alerta!","¡No había tiempo que perder!","¡Cuidado!"]:t.fin;
+ if(sinPreg){finales=finales.filter(f=>!f.includes("?"));finales=[...finales,"Era hora de actuar.","Solo quedaba avanzar.","Todo estaba por decidir."].slice(0,3)}
+ const fin=barajar(finales);
  const list=[0,1,2].map(i=>{
   const a=ini[i].replace("{q}",()=>q),z=fin[i];
   /* Si no cabe, se quitan partes hasta llegar a 200 */
-  const pruebas=[[lugar,a,ctx,z],[a,ctx,z],[a,ctx],[ctx,z],[ctx]].map(p=>p.filter(Boolean).join(" "));
+  const pruebas=(corto?[[ctx,z],[ctx]]:[[lugar,a,ctx,z],[a,ctx,z],[a,ctx],[ctx,z],[ctx]]).map(p=>p.filter(Boolean).join(" "));
   return pruebas.find(p=>p.length<=200)||ctx;
  });
  const unicas=[...new Set(list)];
