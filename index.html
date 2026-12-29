@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Narraciones AOT</title>
+<style>
+:root{color-scheme:dark;--bg:#0b120e;--panel:#131d17;--line:#2b3b30;--fg:#eef0e8;--muted:#9cae9f;--accent:#c9a96a;--screen:#06120d;--bad:#e59a86}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+main,section,.stack{display:flex;flex-direction:column;gap:18px}
+h1{font:400 28px/1.2 Georgia,serif;margin:0}
+h2{font-size:16px;margin:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0}
+.tabs button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend,label.t{font-weight:700;margin-bottom:8px;display:block;padding:0}
+.chips,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips span{display:block;border:1px solid var(--line);border-radius:4px;padding:6px 12px;cursor:pointer}
+.chips input:checked+span{background:var(--accent);border-color:var(--accent);color:#151004}
+.chips input:focus-visible+span,:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=text],textarea{box-sizing:border-box;width:100%;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font:inherit}
+textarea{min-height:90px;resize:vertical}
+button{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px 16px;cursor:pointer}
+button.main{background:var(--accent);border-color:var(--accent);color:#151004;font-weight:700}
+button:disabled{opacity:.5}
+.screen{background:radial-gradient(ellipse at center,#10241a,var(--screen) 75%);border:1px solid var(--line);min-height:120px;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+.screen p{margin:0;font:400 20px/1.6 Georgia,serif;overflow-wrap:anywhere;min-width:0}
+.small{color:var(--muted);font-size:14px;margin:0}
+.err{color:var(--bad);font-size:14px;margin:0}
+.level{font:400 22px Georgia,serif;color:var(--accent);margin:0}
+a{color:var(--accent)}
+ul{margin:0;padding-left:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Narraciones AOT</h1>
+<p class="small">El juego permite un máximo de <strong>200 caracteres</strong> por narración.</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="tab-crear">Crear</button>
+<button role="tab" id="tab-corregir">Corregir</button>
+</div>
+
+<section id="crear">
+<fieldset><legend>Tipo de narración</legend><div class="chips" id="tipos"></div></fieldset>
+<fieldset><legend>Participantes</legend><div class="chips" id="quien"></div></fieldset>
+<input type="text" id="otro" maxlength="40" placeholder="Otro: nombre con artículo, ej. los Mercaderes" aria-label="Otro participante">
+<div><label class="t" for="lugar">Lugar (opcional)</label><input type="text" id="lugar" maxlength="40" placeholder="Bosque, muralla, cuartel..."></div>
+<div><label class="t" for="ctx">Contexto (saldrá tal cual en la narración)</label>
+<textarea id="ctx" maxlength="160" placeholder="Algunos titanes despertaban con demasiada energía."></textarea></div>
+<div class="row"><button class="main" id="gen">Crear narración</button></div>
+<p class="err" id="e1" role="alert" hidden></p>
+<div id="opts" class="stack" aria-live="polite"></div>
+<div id="hist" class="stack" hidden><h2>Historial (guardado en este navegador)</h2><div id="hl" class="stack"></div></div>
+</section>
+
+<section id="corregir" hidden>
+<div><label class="t" for="mine">Tu narración</label>
+<textarea id="mine" maxlength="1000" placeholder="Escribe o pega aquí lo que has narrado"></textarea>
+<p class="small" id="mc">0 / 200 caracteres</p></div>
+<div class="row"><button class="main" id="fix">Revisar</button></div>
+<p class="small">Al revisar, tu texto se envía a <a href="https://languagetool.org" target="_blank">LanguageTool</a> para comprobar la ortografía (<a href="https://languagetool.org/legal/privacy" target="_blank">privacidad</a>).</p>
+<p class="err" id="e2" role="alert" hidden></p>
+<div id="res" class="stack" hidden>
+<p class="level" id="level"></p>
+<p id="cheer" class="small"></p>
+<h2>Con las faltas corregidas</h2>
+<div id="fixed"></div>
+<div id="chg"><h2>Cambios</h2><ul id="list"></ul></div>
+<h2>Una idea para mejorarla un poco</h2>
+<div id="better"></div>
+</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
+
+/* ---------- FRASES: puedes editarlas o añadir más ---------- */
+/* {q} = participantes. Cada tipo necesita al menos 3 inicios y 3 finales. */
+const TIPOS={
+"Normal":{ini:["Para {q}, la jornada comenzaba.","Ante {q} se abría un nuevo día.","El deber aguardaba a {q}."],
+ fin:["Era hora de ponerse en marcha.","Nadie sabía cómo terminaría el día.","Las órdenes no tardarían en llegar."]},
+"Intensa":{ini:["¡Alerta para {q}!","No quedaba tiempo para {q}.","El suelo tembló ante {q}."],
+ fin:["¡Había que actuar ya!","Un solo error podría costar caro.","Los pasos se acercaban... deprisa."]},
+"Pacífica":{ini:["La calma acompañaba a {q}.","Para {q}, el viento soplaba suave.","Un raro sosiego rodeaba a {q}."],
+ fin:["Por ahora, todo estaba en paz.","Quizá hoy habría un respiro.","Hasta los pájaros parecían tranquilos."]},
+"Misterio":{ini:["Algo aguardaba a {q}.","Para {q}, nada parecía encajar.","Una sombra observaba a {q}."],
+ fin:["Pero faltaba una explicación...","Y alguien guardaba silencio...","Aquello no había hecho más que empezar..."]},
+"Duda abierta":{ini:["Para {q}, algo había cambiado.","La noticia llegó hasta {q}.","Nada preparaba a {q} para esto."],
+ fin:["¿Casualidad... o algo peor?","¿Quién sabía la verdad?","¿Qué harían ahora?"]},
+"Humor":{ini:["Para {q}, la mañana prometía ser sencilla.","Nadie avisó a {q}.","El entrenamiento no preparó a {q} para esto."],
+ fin:["Menudo día para olvidarse el café.","¿Alguien quiere cambiar el turno?","Esto no salía en el manual."]}
+};
+const QUIEN={"Tropa de Guarnición":"la Tropa de Guarnición","Legión de Exploración":"la Legión de Exploración","Policía Militar":"la Policía Militar","Cadetes":"los Cadetes","Cuerpo de Instructores":"el Cuerpo de Instructores","Guardia de Lis":"la Guardia de Lis"};
+
+function chips(box,names,type){names.forEach((n,i)=>{const l=el("label"),c=el("input"),s=el("span",n);c.type=type;c.name=box.id;c.value=n;c.checked=type==="radio"&&i===0;l.append(c,s);box.append(l)})}
+chips($("tipos"),Object.keys(TIPOS),"radio");chips($("quien"),Object.keys(QUIEN),"checkbox");
+
+function show(tab){for(const t of ["crear","corregir"]){$(t).hidden=t!==tab;$("tab-"+t).setAttribute("aria-selected",t===tab)}}
+for(const t of ["crear","corregir"])$("tab-"+t).onclick=()=>show(t);
+show("crear");
+
+const cap=s=>s.replace(/^([¿¡"'(\s]*)(\p{L})/u,(m,a,b)=>a+b.toUpperCase());
+const punto=s=>/[.!?…]["')]*$/.test(s)?s:s+".";
+const juntar=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" y "+a[a.length-1];
+const barajar=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+
+function crear(){
+ $("e1").hidden=true;
+ const who=[...document.querySelectorAll("#quien input:checked")].map(c=>QUIEN[c.value]);
+ if($("otro").value.trim())who.push($("otro").value.trim());
+ let ctx=$("ctx").value.trim();
+ if(!who.length||!ctx){$("e1").textContent=!who.length?"Elige al menos un participante.":"Escribe un contexto.";$("e1").hidden=false;return}
+ ctx=punto(cap(ctx));
+ const t=TIPOS[document.querySelector("#tipos input:checked").value];
+ const lugar=$("lugar").value.trim()?punto(cap($("lugar").value.trim())):"";
+ const q=juntar(who),ini=barajar(t.ini),fin=barajar(t.fin);
+ const list=[0,1,2].map(i=>{
+  const a=ini[i].replace("{q}",()=>q),z=fin[i];
+  /* Si no cabe, se quitan partes hasta llegar a 200 */
+  const pruebas=[[lugar,a,ctx,z],[a,ctx,z],[a,ctx],[ctx,z],[ctx]].map(p=>p.filter(Boolean).join(" "));
+  return pruebas.find(p=>p.length<=200)||ctx;
+ });
+ const unicas=[...new Set(list)];
+ $("opts").replaceChildren(...unicas.map(x=>card(x,true)));
+ hist=[...unicas,...hist].slice(0,15);
+ try{localStorage.setItem("narraciones",JSON.stringify(hist))}catch(e){}
+ drawHistory(unicas.length);
+ $("gen").textContent="Crear otras";
+}
+$("gen").onclick=crear;
+
+function card(text,review){
+ const box=el("div"),screen=el("div","","screen"),p=el("p",text),row=el("div","","row"),c=el("button","Copiar");
+ c.onclick=async()=>{try{await navigator.clipboard.writeText(text);c.textContent="Copiado"}catch(e){getSelection().selectAllChildren(p);c.textContent="Selecciona y copia"}setTimeout(()=>c.textContent="Copiar",1800)};
+ row.append(c);
+ if(review){const v=el("button","Revisar esta");v.onclick=()=>{$("mine").value=text;count();$("res").hidden=true;show("corregir");$("mine").focus()};row.append(v)}
+ row.append(el("span",text.length+" / 200"+(text.length>200?" (se pasa)":""),text.length>200?"err":"small"));
+ screen.append(p);box.style.cssText="display:flex;flex-direction:column;gap:8px";box.append(screen,row);return box}
+
+let hist=[];
+try{const h=JSON.parse(localStorage.getItem("narraciones"));if(Array.isArray(h))hist=h.filter(t=>typeof t==="string")}catch(e){}
+function drawHistory(skip){const old=hist.slice(skip);$("hist").hidden=!old.length;$("hl").replaceChildren(...old.map(x=>card(x,true)))}
+drawHistory(0);
+
+function count(){const n=$("mine").value.trim().length;$("mc").textContent=n+" / 200 caracteres"+(n>200?": el juego no lo admitirá entero":"");$("mc").className=n>200?"err":"small"}
+$("mine").oninput=count;
+
+$("fix").onclick=async()=>{
+ const mine=$("mine").value.trim();$("e2").hidden=true;$("res").hidden=true;
+ if(!mine){$("e2").textContent="Escribe primero tu narración.";$("e2").hidden=false;return}
+ $("fix").disabled=true;$("fix").textContent="Revisando...";
+ try{
+  const r=await fetch("https://api.languagetool.org/v2/check",{method:"POST",body:new URLSearchParams({text:mine,language:"es"})});
+  if(!r.ok)throw r.status;
+  const data=await r.json();
+  let fixed=mine,changes=[],limit=mine.length;
+  /* De atrás hacia delante para no descuadrar las posiciones */
+  for(const m of [...data.matches].sort((a,b)=>b.offset-a.offset)){
+   const old=mine.substr(m.offset,m.length),rep=m.replacements[0]&&m.replacements[0].value;
+   if(rep===undefined||m.offset+m.length>limit)continue;
+   /* No tocar posibles nombres propios a mitad de frase */
+   if(m.rule.id.startsWith("MORFOLOGIK")&&m.offset>0&&/^\p{Lu}/u.test(old))continue;
+   fixed=fixed.slice(0,m.offset)+rep+fixed.slice(m.offset+m.length);limit=m.offset;
+   changes.unshift("«"+old+"» → «"+rep+"»: "+m.message);
+  }
+  const final=punto(cap(fixed));
+  if(cap(fixed)!==fixed)changes.push("Mayúscula al empezar.");
+  if(final!==cap(fixed))changes.push("Punto al final.");
+  const n=changes.length;
+  $("level").textContent="Nivel: "+(n===0?"Excelente":n<=3?"Bien":"Mejorable");
+  $("cheer").textContent=n===0?"No se han detectado faltas. ¡Buen trabajo!":n<=3?"Muy buena base, solo hay pequeños detalles.":"La idea está ahí. Con estos retoques se leerá mucho mejor.";
+  $("list").replaceChildren(...changes.map(c=>el("li",c)));$("chg").hidden=!n;
+  $("fixed").replaceChildren(card(final));
+  let better=final;
+  const extra=" ¿Qué ocurrirá ahora?";
+  if(!/(\?|\.\.\.|…)$/.test(final)&&(final+extra).length<=200)better=final+extra;
+  $("better").replaceChildren(better===final?el("p",final.length>200?"Acórtala para que quepa en 200 caracteres.":"Ya deja un final abierto. Puedes usarla así.","small"):card(better));
+  $("res").hidden=false;
+ }catch(e){
+  $("e2").textContent=e===429?"Demasiadas revisiones seguidas. Espera un minuto.":"No se ha podido conectar con el corrector. Inténtalo de nuevo.";$("e2").hidden=false;
+ }
+ $("fix").disabled=false;$("fix").textContent="Revisar";
+};
+</script>
+</body>
+</html>
