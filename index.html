@@ -126,27 +126,269 @@ section:not([hidden]),#opts>div{animation:entra .4s ease both}
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n}
 
-/* ---------- FRASES: puedes editarlas o añadir más ---------- */
-/* {q} = participantes. Cada tipo necesita al menos 3 inicios y 3 finales. */
+/* ---------- FRASES: puedes editarlas o añadir más ----------
+ a = arranques (acaban en coma), s = frases de ambiente, f = finales con participantes {q}, g = finales sin ellos */
 const TIPOS={
-"Normal":{ini:["Para {q}, la jornada comenzaba.","Ante {q} se abría un nuevo día.","El deber aguardaba a {q}."],
- fin:["Era hora de ponerse en marcha.","Nadie sabía cómo terminaría el día.","Las órdenes no tardarían en llegar."]},
-"Intensa":{ini:["¡Alerta para {q}!","No quedaba tiempo para {q}.","El suelo tembló ante {q}."],
- fin:["¡Había que actuar ya!","Un solo error podría costar caro.","Los pasos se acercaban... deprisa."]},
-"Pacífica":{ini:["La calma acompañaba a {q}.","Para {q}, el viento soplaba suave.","Un raro sosiego rodeaba a {q}."],
- fin:["Por ahora, todo estaba en paz.","Quizá hoy habría un respiro.","Hasta los pájaros parecían tranquilos."]},
-"Misterio":{ini:["Algo aguardaba a {q}.","Para {q}, nada parecía encajar.","Una sombra observaba a {q}."],
- fin:["Pero faltaba una explicación...","Y alguien guardaba silencio...","Aquello no había hecho más que empezar..."]},
-"Duda abierta":{ini:["Para {q}, algo había cambiado.","La noticia llegó hasta {q}.","Nada preparaba a {q} para esto."],
- fin:["¿Casualidad... o algo peor?","¿Quién sabía la verdad?","¿Qué harían ahora?"]},
-"Humor":{ini:["Para {q}, la mañana prometía ser sencilla.","Nadie avisó a {q}.","El entrenamiento no preparó a {q} para esto."],
- fin:["Menudo día para olvidarse el café.","¿Alguien quiere cambiar el turno?","Esto no salía en el manual."]}
+ "Normal": {
+  "a": [
+   "Con los primeros rayos del sol,",
+   "A media mañana,",
+   "Poco después del toque de diana,",
+   "Cuando las puertas se abrieron,",
+   "Al caer la tarde,",
+   "Mientras la niebla se disipaba,",
+   "Sin previo aviso,",
+   "Según los últimos informes,"
+  ],
+  "s": [
+   "El día avanzaba sin grandes sobresaltos.",
+   "La actividad volvía poco a poco a las calles.",
+   "Un mensajero acababa de cruzar el campamento.",
+   "Los caballos esperaban ya ensillados.",
+   "Las campanas marcaban el cambio de turno."
+  ],
+  "f": [
+   "La jornada apenas comenzaba para {q}.",
+   "Sería tarea de {q} comprobar lo que ocurría.",
+   "Las miradas se volvían hacia {q}.",
+   "Una larga jornada esperaba a {q}.",
+   "La noticia no tardaría en llegar a {q}.",
+   "Quedaba en manos de {q} dar el siguiente paso."
+  ],
+  "g": [
+   "Era momento de prepararse.",
+   "Lo demás estaba por verse.",
+   "Las órdenes llegarían pronto.",
+   "Nadie imaginaba cómo acabaría aquello."
+  ]
+ },
+ "Intensa": {
+  "a": [
+   "De repente,",
+   "Antes de que sonara la alarma,",
+   "Entre gritos y polvo,",
+   "En cuestión de segundos,",
+   "Con un estruendo ensordecedor,",
+   "Cuando menos se esperaba,"
+  ],
+  "s": [
+   "El suelo comenzó a temblar.",
+   "Una bengala roja cortó el cielo.",
+   "Las campanas repicaban sin descanso.",
+   "Los caballos se encabritaron.",
+   "Un crujido recorrió toda la muralla."
+  ],
+  "f": [
+   "No habría margen de error para {q}.",
+   "El peligro se abalanzaba sobre {q}.",
+   "Cada segundo contaba para {q}.",
+   "La situación exigiría a {q} actuar de inmediato.",
+   "El tiempo se agotaba para {q}.",
+   "Todo dependería de la reacción de {q}."
+  ],
+  "g": [
+   "Había que moverse ya.",
+   "Dudar podría costar vidas.",
+   "Las cuchillas debían estar listas.",
+   "Lo peor aún estaba por llegar."
+  ]
+ },
+ "Pacífica": {
+  "a": [
+   "Bajo un cielo despejado,",
+   "Con la brisa de la mañana,",
+   "Lejos del ruido de la batalla,",
+   "Mientras el sol calentaba los tejados,",
+   "Por primera vez en semanas,",
+   "Al amparo de la noche,"
+  ],
+  "s": [
+   "Los pájaros regresaban a los árboles.",
+   "El río corría sin prisa.",
+   "Olía a pan recién hecho.",
+   "Nada turbaba el silencio.",
+   "Las hogueras se apagaban despacio."
+  ],
+  "f": [
+   "Aquella calma regalaba un respiro a {q}.",
+   "Sería una buena ocasión para devolver las fuerzas a {q}.",
+   "Por una vez, la suerte sonreía a {q}.",
+   "La serenidad acompañaba a {q}.",
+   "Un momento de descanso aguardaba a {q}.",
+   "Nada parecía reclamar la presencia de {q}."
+  ],
+  "g": [
+   "Por ahora, todo estaba en paz.",
+   "Ojalá durase.",
+   "El mundo parecía haber dado una tregua.",
+   "Nadie tenía prisa."
+  ]
+ },
+ "Misterio": {
+  "a": [
+   "Sin que nadie supiera cómo,",
+   "Entre la espesa niebla,",
+   "Poco antes del amanecer,",
+   "Para sorpresa de todos,",
+   "En el más absoluto silencio,",
+   "Según un testigo que prefirió callar,"
+  ],
+  "s": [
+   "Las huellas terminaban en mitad del claro.",
+   "Una puerta cerrada apareció abierta.",
+   "Faltaba algo que nadie supo nombrar.",
+   "Los cuervos observaban sin moverse.",
+   "El farol del fondo se apagó solo."
+  ],
+  "f": [
+   "Algo no encajaba a ojos de {q}.",
+   "La respuesta escapaba todavía a {q}.",
+   "Quizá alguien observaba a {q} desde las sombras.",
+   "Un detalle extraño no pasaría desapercibido para {q}.",
+   "El enigma recaía ahora sobre {q}.",
+   "Lo que viniera después desconcertaría a {q}."
+  ],
+  "g": [
+   "Y alguien guardaba silencio...",
+   "La explicación tendría que esperar...",
+   "Aquello no había hecho más que empezar...",
+   "No todo era lo que parecía..."
+  ]
+ },
+ "Duda abierta": {
+  "a": [
+   "Al parecer,",
+   "Según se rumoreaba,",
+   "Por alguna extraña razón,",
+   "Contra todo pronóstico,",
+   "De un día para otro,",
+   "Sin motivo aparente,"
+  ],
+  "s": [
+   "Los informes no coincidían.",
+   "Alguien había cambiado las órdenes.",
+   "El rumor corría de boca en boca.",
+   "Nadie quería confirmar la noticia.",
+   "Las señales apuntaban en direcciones opuestas."
+  ],
+  "f": [
+   "¿Quién explicaría a {q} lo que estaba ocurriendo?",
+   "¿Sería una trampa preparada para {q}?",
+   "¿Quién advertiría a {q}?",
+   "¿Quedaba algún lugar seguro para {q}?",
+   "¿Qué decisión aguardaba a {q}?",
+   "¿Habría tiempo suficiente para {q}?"
+  ],
+  "g": [
+   "¿Casualidad... o algo peor?",
+   "¿Quién decía la verdad?",
+   "¿Y si no fuera un accidente?",
+   "¿Alguien más lo había visto?"
+  ]
+ },
+ "Humor": {
+  "a": [
+   "Para sorpresa de nadie,",
+   "Antes incluso del desayuno,",
+   "Con muy mal sentido de la oportunidad,",
+   "En pleno bostezo general,",
+   "Justo en el descanso,",
+   "Como si no hubiera otro momento,"
+  ],
+  "s": [
+   "El café se había acabado.",
+   "Un caballo decidió no colaborar.",
+   "Alguien seguía roncando en la última fila.",
+   "El informe apareció lleno de migas.",
+   "Nadie encontraba su otra bota."
+  ],
+  "f": [
+   "El problema caería, cómo no, sobre {q}.",
+   "No era la mañana soñada para {q}.",
+   "Alguien tendría que explicárselo a {q}.",
+   "La paciencia de {q} sería puesta a prueba.",
+   "Menuda sorpresa aguardaba a {q}.",
+   "Más de uno miraría de reojo a {q}."
+  ],
+  "g": [
+   "Esto no salía en el manual.",
+   "¿Alguien quiere cambiar el turno?",
+   "Y aún quedaba todo el día.",
+   "Que conste que nadie fue."
+  ]
+ }
 };
 /* Tonos para la opción "Otra" */
 const EXTRA={
-"Épica":{ini:["Había llegado la hora de {q}.","La historia pondría a prueba a {q}.","Toda la muralla miraba a {q}."],fin:["Hoy nadie daría un paso atrás.","Por la humanidad, había que avanzar.","Aquel día sería recordado."]},
-"Triste":{ini:["El silencio pesaba sobre {q}.","Para {q}, no hubo canciones.","La lluvia recibió a {q}."],fin:["No todos volverían a casa.","Quedaba una silla vacía.","Nadie encontró las palabras."]},
-"Terror":{ini:["La oscuridad se cerró sobre {q}.","Algo respiraba cerca de {q}.","Para {q}, la noche no terminaba."],fin:["No mires atrás...","Las pisadas se detuvieron justo al lado...","Y algo sonrió entre las sombras..."]}
+ "Épica": {
+  "a": [
+   "Con la humanidad conteniendo el aliento,",
+   "Al frente de la formación,",
+   "Cuando todo parecía perdido,",
+   "Bajo las alas del estandarte,"
+  ],
+  "s": [
+   "El cuerno sonó sobre toda la muralla.",
+   "Las filas avanzaron sin romperse.",
+   "Aquel día quedaría escrito."
+  ],
+  "f": [
+   "La historia pondría a prueba a {q}.",
+   "La esperanza descansaba sobre {q}.",
+   "Había llegado la hora de {q}."
+  ],
+  "g": [
+   "Hoy nadie daría un paso atrás.",
+   "Solo quedaba avanzar.",
+   "Valdría la pena recordarlo."
+  ]
+ },
+ "Triste": {
+  "a": [
+   "Bajo una lluvia fina,",
+   "Sin canciones ni estandartes,",
+   "Al pasar lista,",
+   "Con las manos aún temblando,"
+  ],
+  "s": [
+   "Quedaba una silla vacía.",
+   "Nadie encontró las palabras.",
+   "Una capa verde seguía colgada en su sitio."
+  ],
+  "f": [
+   "El silencio pesaba sobre {q}.",
+   "La pérdida acompañaría a {q}.",
+   "No habría consuelo fácil para {q}."
+  ],
+  "g": [
+   "No todos volverían a casa.",
+   "El camino de vuelta se haría largo.",
+   "Alguien seguía esperando en la puerta."
+  ]
+ },
+ "Terror": {
+  "a": [
+   "En plena oscuridad,",
+   "Cuando se apagó la última antorcha,",
+   "Detrás de la puerta cerrada,",
+   "A una hora en la que nadie debía estar despierto,"
+  ],
+  "s": [
+   "Algo arañaba la madera.",
+   "Se oyó una risa sin dueño.",
+   "Las pisadas se detuvieron justo al lado."
+  ],
+  "f": [
+   "Algo respiraba muy cerca de {q}.",
+   "La noche no dejaría escapar a {q}.",
+   "Unos ojos seguían cada paso de {q}."
+  ],
+  "g": [
+   "No mires atrás...",
+   "Y algo sonrió entre las sombras...",
+   "Ya era demasiado tarde para correr..."
+  ]
+ }
 };
 const QUIEN={"Tropa de Guarnición":"la Tropa de Guarnición","Legión de Exploración":"la Legión de Exploración","Policía Militar":"la Policía Militar","Cadetes":"los Cadetes","Cuerpo de Instructores":"el Cuerpo de Instructores","Guardia de Lis":"la Guardia de Lis"};
 
@@ -164,6 +406,9 @@ const punto=s=>/[.!?…]["')]*$/.test(s)?s:s+".";
 const juntar=a=>a.length<2?a[0]:a.slice(0,-1).join(", ")+" y "+a[a.length-1];
 const barajar=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
 
+/* Saca n frases evitando las usadas hace poco */
+const usadas=[];
+function sacar(pool,n){const r=barajar(pool).sort((x,y)=>usadas.lastIndexOf(x)-usadas.lastIndexOf(y)).slice(0,n);usadas.push(...r);return barajar(r)}
 function crear(){
  $("e1").hidden=true;
  const who=[...document.querySelectorAll("#quien input:checked")].map(c=>QUIEN[c.value]);
@@ -185,15 +430,26 @@ function crear(){
   if(!hallado&&!(corto||sinPreg||conPreg||susp||excl||sinLugar)){$("e1").textContent="No reconozco ese tipo; se ha usado el tono normal.";$("e1").hidden=false}
  }
  const lugar=!sinLugar&&$("lugar").value.trim()?punto(cap($("lugar").value.trim())):"";
- const q=juntar(who),ini=barajar(t.ini);
- let finales=conPreg?["¿Qué harían ahora?","¿Quién daría el primer paso?","¿Estaban preparados?"]:susp?["Pero algo no iba bien...","Y entonces, un ruido...","No estaban solos..."]:excl?["¡Todos alerta!","¡No había tiempo que perder!","¡Cuidado!"]:t.fin;
- if(sinPreg){finales=finales.filter(f=>!f.includes("?"));finales=[...finales,"Era hora de actuar.","Solo quedaba avanzar.","Todo estaba por decidir."].slice(0,3)}
- const fin=barajar(finales);
- const list=[0,1,2].map(i=>{
-  const a=ini[i].replace("{q}",()=>q),z=fin[i];
-  /* Si no cabe, se quitan partes hasta llegar a 200 */
-  const pruebas=(corto?[[ctx,z],[ctx]]:[[lugar,a,ctx,z],[a,ctx,z],[a,ctx],[ctx,z],[ctx]]).map(p=>p.filter(Boolean).join(" "));
-  return pruebas.find(p=>p.length<=200)||ctx;
+ const q=juntar(who);
+ const conQ=x=>x.replace("{q}",()=>q).replace(/\ba el /g,"al ").replace(/\bde el /g,"del ");
+ /* "Con el sol," + "Algunos titanes" -> "Con el sol, algunos titanes" (sin tocar nombres propios) */
+ const sigue=/^(el|la|los|las|un|una|unos|unas|algunos|algunas|varios|varias|numerosos|alguien|algo|al)\b/i.test(ctx)?ctx[0].toLowerCase()+ctx.slice(1):null;
+ const A=sacar(t.a,3),S=sacar(t.s,3);
+ let F=t.f,G=t.g;
+ const fija=conPreg?["¿Qué aguardaba ahora a {q}?","¿Estaba preparado alguien para esto?","¿Quién daría el primer paso?"]:susp?["Pero algo no iba bien para {q}...","Y entonces, un ruido...","No estaban solos..."]:excl?["¡Alerta para {q}!","¡No había tiempo que perder!","¡Cuidado!"]:null;
+ if(fija){F=fija;G=fija}
+ if(sinPreg){const limpia=(l,alt)=>{const r=l.filter(x=>!x.includes("?"));return r.length>2?r:alt};
+  F=limpia(F,["Era hora de actuar, y todo apuntaba a {q}.","Lo siguiente dependía de {q}.","Las miradas se volvían hacia {q}."]);G=limpia(G,["Solo quedaba avanzar.","Todo estaba por decidir.","Nadie sabía qué vendría después."])}
+ const f=sacar(F,3).map(conQ),g=sacar(G,3).map(conQ);
+ const arranca=a=>sigue?a+" "+sigue:ctx;
+ const formas=barajar([
+  [[lugar,arranca(A[0]),f[0]],[arranca(A[0]),f[0]],[ctx,f[0]]],
+  [[S[1],ctx,f[1]],[ctx,f[1]],[ctx,g[1]]],
+  [[ctx,f[2],g[2]],[ctx,f[2]],[arranca(A[2]),g[2]]]
+ ]);
+ const list=formas.map((pr,i)=>{
+  const pruebas=corto?[[arranca(A[i])],[ctx,g[i]],[ctx]]:[...pr,[ctx]];
+  return pruebas.map(p=>p.filter(Boolean).join(" ")).find(x=>x.length<=200)||ctx;
  });
  const unicas=[...new Set(list)];
  $("opts").replaceChildren(...unicas.map(x=>card(x,true)));
